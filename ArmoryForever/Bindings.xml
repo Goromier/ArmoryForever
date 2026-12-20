@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="ARMORYFOREVER_TOGGLE" header="ARMORYFOREVER">
+    ArmoryForever_Toggle()
+  </Binding>
+</Bindings>
