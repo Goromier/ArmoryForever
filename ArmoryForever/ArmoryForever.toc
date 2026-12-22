@@ -5,12 +5,29 @@
 ## Notes: ArmoryForever – gear helper for all classes and specs (WoW Forever): character view with clickable slots – each slot lists the items from dungeons and raids, sorted from blue pre-raid BiS to purple absolute BiS. Tooltip verdict (keep / upgrade / later / toss), bag marks (BiS, upgrade, quest, keep, later, toss) and a bag check. Command: /armory
 ## Notes-deDE: ArmoryForever – Ausrüstungs-Helfer für alle Klassen und Skillungen (WoW Forever): Charakter-Ansicht mit klickbaren Plätzen – jeder Platz zeigt die Teile aus Dungeons und Schlachtzügen, sortiert von blauen Pre-Raid-BiS bis zu lila absoluten BiS. Tooltip-Urteil (Behalten / Upgrade / Später / Weg damit), Taschen-Markierungen (BiS, Upgrade, Quest, Behalten, Später, Weg damit) und Taschen-Check. Befehl: /armory
 ## Author: Goromier
-## Version: 1.0.0
+## Version: 1.1.0
+## X-Curse-Project-ID: 1888294
+## SavedVariables: ArmoryForeverAccount
 ## SavedVariablesPerCharacter: ArmoryForeverDB
 ## AddonCompartmentFunc: ArmoryForever_OnCompartmentClick
 
 Data.lua
+Recipes.lua
 Core.lua
 Quests.lua
 UI.lua
 Bags.lua
+Wish.lua
+Inspect.lua
+Twinks.lua
+Sets_Data.lua
+Sets_Bonus.lua
+Sets.lua
+Map.lua
+Leveling_Data.lua
+Enchant_Data.lua
+Leveling.lua
+Pins_Data.lua
+Crafting_Data.lua
+Npc_Data.lua
+Learn.lua

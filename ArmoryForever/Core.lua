@@ -1,5 +1,5 @@
 ------------------------------------------------------------
--- ArmoryForever 1.0.0 – Goromier (Addon Schmiede Forever)
+-- ArmoryForever 1.1.0 – Goromier (Addon Schmiede Forever)
 -- Bewertet Ausruestung fuer deine Klasse und Skillung:
 --  * Tooltip: BiS-Hinweis (deine Skillung, andere Skillungen, auf Wunsch alle Klassen)
 --    und ein Urteil: Behalten / Upgrade / Spaeter / Weg damit – mit Grund
@@ -8,7 +8,7 @@
 -- Befehl: /armory (auch /bis)
 ------------------------------------------------------------
 local ADDON, ns = ...
-ns.VERSION = "1.0.0"
+ns.VERSION = "1.1.0"
 
 local CLIENT_DE = (GetLocale() == "deDE")
 ns.IS_DE = CLIENT_DE
@@ -25,6 +25,9 @@ local DEFAULTS = {
   bagMarks = true,         -- Markierungen in den Taschen
   bagToss = true,          -- auch "weg damit" markieren
   minimap = true,
+  wishTracker = true,      -- Wunschliste am Bildschirm
+  tipTwinks = true,        -- im Tooltip: BiS fuer deine anderen Charaktere
+  tipLevel = true,         -- im Tooltip beim Leveln: Wertung gegen dein Teil
   spec = {},               -- [Klasse] = Skillung (pro Charakter gespeichert)
 }
 
@@ -188,6 +191,7 @@ end
 function ns.SetSpec(key)
   if key == "auto" then ns.db.spec[ns.player.class] = nil
   elseif ns.SpecInfo(ns.player.class, key) then ns.db.spec[ns.player.class] = key end
+  if ns.TwinkSave then ns.TwinkSave() end
   ns.Refresh()
 end
 function ns.SpecIsAuto() return not (ns.db and ns.db.spec[ns.player.class]) end
@@ -282,7 +286,7 @@ end
 ns.V_BIS, ns.V_KEEP, ns.V_UP, ns.V_LATER, ns.V_SIDE, ns.V_TOSS, ns.V_OTHER, ns.V_QUEST =
   "bis", "keep", "up", "later", "side", "toss", "other", "quest"
 ns.V_COLOR = {
-  bis = { 1, 0.82, 0 }, keep = { 0.25, 1, 0.25 }, up = { 0.25, 1, 0.25 }, later = { 0.5, 0.75, 1 },
+  bis = { 1, 0.82, 0 }, keep = { 0.5, 0.66, 0.5 }, up = { 0.5, 0.66, 0.5 }, later = { 0.5, 0.75, 1 },
   quest = { 1, 0.95, 0.3 }, side = { 0.85, 0.85, 0.85 }, toss = { 1, 0.45, 0.2 }, other = { 0.75, 0.6, 1 },
 }
 
@@ -324,6 +328,19 @@ function ns.MyRank(id)
     end
   end
   if best then return best.rank, best.slot end
+end
+
+-- Rang eines Teils auf der Liste einer beliebigen Klasse/Skillung (Inspizieren)
+function ns.RankIn(cls, spec, id)
+  local hits = id and ns.INDEX[id]
+  if not hits then return nil end
+  local best
+  for _, h in ipairs(hits) do
+    if h.cls == cls and h.spec == spec and FactionOK(h.f) and h.rank and h.rank > 0 then
+      if not best or h.rank < best.rank then best = h end
+    end
+  end
+  if best then return best.rank, best.slot, best.bis and not best.alt end
 end
 
 -- Ist der Gegenstand im Platz inv BiS fuer die aktuelle Skillung?
@@ -521,13 +538,42 @@ end
 -- Tooltip
 ------------------------------------------------------------
 local ICON_STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
+
+-- Rezept-Infos fuer herstellbare Teile (Recipes.lua)
+local PROF_DE = { Leatherworking = "Lederverarbeitung", Tailoring = "Schneiderei", Blacksmithing = "Schmiedekunst",
+  Enchanting = "Verzauberkunst", Engineering = "Ingenieurskunst", Alchemy = "Alchemie", Jewelcrafting = "Juwelierskunst" }
+function ns.RecipeLines(itemID)
+  local r = ns.RECIPES and itemID and ns.RECIPES[itemID]
+  if not r then return nil end
+  local L = ns.L
+  local out = {}
+  local prof = r[3] ~= "" and (ns.IS_DE and PROF_DE[r[3]] or r[3]) or nil
+  if prof then
+    out[#out + 1] = L("Beruf: ", "Profession: ") .. prof .. (r[4] > 0 and (" (" .. r[4] .. ")") or "")
+  end
+  if r[1] and r[1] > 0 then
+    local GI = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    local name = GI and GI(r[1])
+    if not name and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, r[1]) end
+    out[#out + 1] = L("Rezept: ", "Recipe: ") .. (name or r[2])
+  end
+  local where = ns.IS_DE and r[6] ~= "" and r[6] or r[5]
+  if where and where ~= "" then
+    out[#out + 1] = L("Rezept-Fundort: ", "Recipe source: ") .. where
+  elseif r[1] and r[1] > 0 then
+    out[#out + 1] = L("Rezept-Fundort: unbekannt", "Recipe source: unknown")
+  end
+  return out
+end
+
 local function AddTooltipLines(tt, link)
   if not ns.db or not ns.db.tooltip or not link then return end
   local id = ns.ItemID(link)
   if not id then return end
   local mine, own, others, listed = ns.BiSHits(id)
   local ev = ns.Evaluate(link)
-  if not ev and not mine and not listed and not (own and #own > 0) and not (others and #others > 0) then return end
+  local twinks = ns.TwinkHits and ns.TwinkHits(id)
+  if not ev and not mine and not listed and not twinks and not (own and #own > 0) and not (others and #others > 0) then return end
   tt:AddLine(" ")
   tt:AddLine("|cffffd100" .. ns.AddonName() .. "|r")
   if ev then
@@ -541,6 +587,10 @@ local function AddTooltipLines(tt, link)
   end
   if listed and not mine then
     tt:AddLine(L("Auf deiner Ausrüstungsliste: ", "On your gear list: ") .. ns.SlotName(listed.slot) .. " #" .. listed.rank, 0.7, 0.7, 0.7)
+  end
+  local rl = ns.RecipeLines(id)
+  if rl and (mine or listed) then
+    for _, line in ipairs(rl) do tt:AddLine(line, 0.55, 0.8, 1, true) end
   end
   if ns.db.tipOtherSpecs and own and #own > 0 then
     local seen, t = {}, {}
@@ -562,6 +612,8 @@ local function AddTooltipLines(tt, link)
     local more = #t > 6 and (" +" .. (#t - 6)) or ""
     tt:AddLine(L("BiS für andere: ", "BiS for others: ") .. table.concat(shown, ", ") .. more, 0.7, 0.7, 0.7, true)
   end
+  if twinks and ns.TwinkTooltip then ns.TwinkTooltip(tt, twinks) end
+  if ns.LevelTooltip then pcall(ns.LevelTooltip, tt, link) end
   tt:Show()
 end
 
@@ -659,6 +711,7 @@ function ns.Refresh()
     refreshPending = nil
     if ns.UpdateWindow then ns.UpdateWindow(true) end
     if ns.UpdateBags then ns.UpdateBags() end
+    if ns.WishCheck then ns.WishCheck() end
   end)
 end
 
