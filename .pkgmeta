@@ -1,0 +1,17 @@
+# Einstellungen für den BigWigs Packager (https://github.com/BigWigsMods/packager).
+# In die Zip kommt nur der Ordner ArmoryForever.
+package-as: ArmoryForever
+
+move-folders:
+  ArmoryForever/ArmoryForever: ArmoryForever
+
+ignore:
+  - CHANGELOG.md
+  - LICENSE
+  - README.md
+  - release-notes.md
+
+# Diese Datei legt der Ablauf in .github/workflows/curseforge.yml an.
+manual-changelog:
+  filename: release-notes.md
+  markup-type: markdown
