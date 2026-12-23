@@ -1,0 +1,116 @@
+name: CurseForge
+
+# Pull Request: baut die Zip nur zur Probe, lädt nichts hoch.
+# Release auf GitHub veröffentlicht: baut die Zip und lädt sie zu CurseForge hoch.
+on:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: curseforge-${{ github.ref }}
+
+env:
+  ADDON: ArmoryForever
+  TITEL: ArmoryForever
+
+jobs:
+  probe:
+    name: Zip zur Probe bauen
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Version und Änderungstext lesen
+        id: info
+        run: .github/scripts/release-info.sh
+
+      - name: Zip bauen
+        id: paket
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -d -u -n "${{ env.ADDON }}-${{ steps.info.outputs.version }}"
+
+      - name: Inhalt der Zip prüfen
+        run: .github/scripts/check-zip.sh ".release/$ADDON-${{ steps.info.outputs.version }}.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ADDON }}-${{ steps.info.outputs.version }}-Probe
+          path: .release/${{ env.ADDON }}-${{ steps.info.outputs.version }}.zip
+
+  hochladen:
+    name: Zu CurseForge hochladen
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # hängt die Zip an das GitHub-Release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Version und Änderungstext lesen
+        id: info
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: .github/scripts/release-info.sh
+
+      - name: Prüfen, ob hochgeladen werden kann
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          ZIP: ${{ env.ADDON }}-${{ steps.info.outputs.version }}.zip
+        run: |
+          if [ -z "$CF_API_TOKEN" ]; then
+            echo "::error::Das Secret CF_API_TOKEN fehlt. Es wurde nichts hochgeladen."
+            exit 1
+          fi
+          if ! grep -q '^## X-Curse-Project-ID: *[0-9]' "$ADDON/$ADDON.toc"; then
+            echo "::error::In $ADDON.toc fehlt die Zeile „## X-Curse-Project-ID“. Es wurde nichts hochgeladen."
+            exit 1
+          fi
+          # Hat dieser Ablauf die Zip schon angehängt, liegt die Version bereits auf CurseForge.
+          fertig=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '[.assets[] | select(.name == env.ZIP and .uploader.login == "github-actions[bot]")] | length')
+          if [ "$fertig" != "0" ]; then
+            echo "::error::$ZIP wurde schon hochgeladen. Es wurde nichts doppelt hochgeladen."
+            exit 1
+          fi
+
+      - name: Zip bauen
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -d -u -n "${{ env.ADDON }}-${{ steps.info.outputs.version }}"
+
+      - name: Inhalt der Zip prüfen
+        run: .github/scripts/check-zip.sh ".release/$ADDON-${{ steps.info.outputs.version }}.zip"
+
+      - name: Zu CurseForge hochladen
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -u -n "${{ env.ADDON }}-${{ steps.info.outputs.version }}:${{ env.TITEL }} ${{ steps.info.outputs.version }}"
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          skip_invalid: "true" # sonst wird das Leerzeichen im Namen zu „_“
+
+      - name: Zip an das GitHub-Release hängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          ZIP: ${{ env.ADDON }}-${{ steps.info.outputs.version }}.zip
+        run: |
+          if ! gh release upload "$TAG" ".release/$ZIP" --clobber --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::Der Upload zu CurseForge hat geklappt, nur die Zip hängt nicht am GitHub-Release. Diesen Ablauf nicht neu starten, sonst wird doppelt hochgeladen."
+            exit 1
+          fi
