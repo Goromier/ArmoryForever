@@ -667,6 +667,14 @@ local function GetHead(g, i)
   return h
 end
 
+-- Kennzeichnung aus den BiS-Listen als Text (nil = keine)
+local function BisLabel(it)
+  if it.bis and not it.alt then
+    return "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t |cffffd100" .. L("Absolute BiS", "Absolute BiS") .. "|r"
+  elseif it.alt then return "|cffe8c878" .. L("Alternative", "Alternative") .. "|r"
+  elseif it.pre then return "|cff70b0ff" .. L("Pre-Raid-BiS", "Pre-raid BiS") .. "|r" end
+end
+
 -- Eine Zeile der Liste fuellen (Platz-Liste, Suche, Sets)
 local function FillRow(row, e, ri, eqRank, eqSlot)
   local wornBiS = false
@@ -723,17 +731,16 @@ local function FillRow(row, e, ri, eqRank, eqSlot)
   if state == "" and e.note then state = e.note end
   row.state:SetText(state)
   row.btn.check:SetShown((inv or bags > 0 or all > 0) and true or false)
-  local badge = ""
-  if it.bis and not it.alt then
-    badge = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t |cffffd100" .. L("Absolute BiS", "Absolute BiS") .. "|r"
-    if inv and OwnView() then wornBiS = true end
-  elseif it.alt then badge = "|cffe8c878" .. L("Alternative", "Alternative") .. "|r"
-  elseif it.pre then badge = "|cff70b0ff" .. L("Pre-Raid-BiS", "Pre-raid BiS") .. "|r"
-  elseif e.rank and e.rank > 0 then badge = "|cffd8cfb8#" .. e.rank .. "|r" end
+  if it.bis and not it.alt and inv and OwnView() then wornBiS = true end
+  local badge = BisLabel(it) or ""
+  if badge == "" and e.rank and e.rank > 0 then badge = "|cffd8cfb8#" .. e.rank .. "|r" end
   if e.search then badge = badge .. " |cffd8cfb8" .. ns.SlotName(it.s) .. "|r" end
   if it.fill then badge = badge .. " |cffd8cfb8" .. L("(ergänzt)", "(filled in)") .. "|r" end
   if e.badge then badge = e.badge end
   row.badge:SetText(badge)
+  -- der Fundort steht in derselben Zeile: nur so breit, dass er nicht in die Kennzeichnung laeuft
+  local w = LIST_W - 44
+  row.src:SetWidth(math.max(60, math.min(w - 190, w - 62 - (row.badge:GetStringWidth() or 0))))
   -- jede Zeile hat ihr eigenes dunkles Band, damit die Schrift auf dem Bild lesbar bleibt
   if it.bis and not it.alt then row.bg:SetColorTexture(0.30, 0.22, 0.02, 0.72)
   else row.bg:SetColorTexture(0.08, 0.05, 0.02, (ri % 2 == 0) and 0.70 or 0.60) end
@@ -1197,7 +1204,8 @@ local function BuildPicks(cls, spec, kind, lvl)
         local name, _, quality, ilvl = GetItemInfoF(m.id)
         if not name then pending = true; ns.RequestItem(m.id) end
         local nm = name or (ns.IS_DE and r[10] ~= "" and r[10]) or (r[9] ~= "" and r[9]) or ("#" .. m.id)
-        arr[#arr + 1] = { it = { id = m.id, n = nm, k = r[3], en = r[4], de = r[5], i = (r[7] ~= "" and r[7]) or nil, s = m.key, lv = true },
+        local bis, pre, alt = ns.BisMarks(cls, spec, m.id, m.key)
+        arr[#arr + 1] = { it = { id = m.id, n = nm, k = r[3], en = r[4], de = r[5], i = (r[7] ~= "" and r[7]) or nil, s = m.key, lv = true, bis = bis, pre = pre, alt = alt },
           q = quality or r[1], ilvl = ilvl, score = m.score, req = m.req, ord = #arr + 1, prio = 0 }
       end
       picks[key] = arr
@@ -1263,8 +1271,8 @@ local function Points(e)
   return e.score and (math.floor(e.score + 0.5) .. L(" Punkte", " points")) or L("lädt …", "loading …")
 end
 local function Badge(e, i, kind, extra)
-  local star = (e.it.bis and not e.it.alt) and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t " or ""
-  return star .. "|cffd8cfb8" .. (extra and (extra .. " · ") or "") .. "#" .. i .. " · |r|cffffd100" .. Points(e) .. "|r" ..
+  -- BiS-Teile tragen ihre Kennzeichnung als Text, alle anderen ihren Platz in der Liste
+  return "|cffd8cfb8" .. (extra and (extra .. " · ") or "") .. "|r" .. (BisLabel(e.it) or ("|cffd8cfb8#" .. i .. "|r")) .. "|cffd8cfb8 · |r|cffffd100" .. Points(e) .. "|r" ..
     ((kind == "lvl" and e.req) and ("|cffd8cfb8 · " .. L("Stufe ", "lvl ") .. e.req .. "|r") or "")
 end
 
@@ -1433,7 +1441,7 @@ local function RenderDungeons(g, picks, kind, lvl, own, cls, spec, loading)
       local e = Copy(v.e)
       local inv = (ns.SLOT_INV[v.key] and ns.SLOT_INV[v.key][1]) or 16
       e.note = DiffNote(e, inv, cls, spec, lvl)
-      e.badge = Badge(e, 1, kind, SlotTitle(inv)):gsub("#1 · ", "")
+      e.badge = Badge(e, 1, kind, SlotTitle(inv)):gsub("|cffd8cfb8#1|r|cffd8cfb8 · |r", "")
       e.detail = { e = e, inv = inv, n = 1, i = 1, kind = kind, lvl = lvl, own = own, fromDung = true }
       ri = ri + 1
       PlaceRow(g, ri, e, y)
@@ -1562,7 +1570,8 @@ local function RenderDetail(g, d, cls, spec)
   if e.score then good[#good + 1] = L("Wertung für ", "Score for ") .. ns.ClassSpecText(cls, spec) .. ": " .. math.floor(e.score + 0.5) end
   local note = DiffNote(e, d.inv, cls, spec, d.lvl)
   if note then good[#good + 1] = L("Vergleich: ", "Compared: ") .. note end
-  if it.bis and not it.alt then good[#good + 1] = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t |cffffd100" .. L("Absolute BiS für diese Skillung", "Absolute BiS for this spec") .. "|r" end
+  if it.bis and not it.alt then good[#good + 1] = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t |cffffd100" .. L("Absolute BiS für diese Skillung", "Absolute BiS for this spec") .. "|r"
+  elseif it.pre and not it.alt then good[#good + 1] = "|cff70b0ff" .. L("Pre-Raid-BiS für diese Skillung", "Pre-raid BiS for this spec") .. "|r" end
   for _, l in ipairs(good) do
     hi = hi + 1
     y = y - PutHead(g, hi, "|cfff4eedc" .. l .. "|r", y, true)

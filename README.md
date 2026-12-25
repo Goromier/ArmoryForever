@@ -15,7 +15,7 @@
 - **Ringe an den Plätzen:** grün = du trägst schon das Beste der Liste, gold = Upgrade möglich
 - **Alle Plätze:** das beste Teil jedes Platzes auf einen Blick, dazu die beste Verzauberung je Platz
 - **Beste Dungeons:** welche Dungeons dir in der gewählten Liste die meisten Upgrades bringen, mit allen besseren Teilen und Prozent. Bei der Liste Raid: die besten Schlachtzüge
-- Absolute BiS behält ihren ★, nur Gegenstände, die es in WoW Forever wirklich gibt, nur die beste Rüstungsart deiner Klasse
+- „Absolute BiS“ (★) und „Pre-Raid-BiS“ stehen als Text am Teil, nur Gegenstände, die es in WoW Forever wirklich gibt, nur die beste Rüstungsart deiner Klasse
 
 **Dein Charakter**
 - 3D-Modell mit Name, Stufe und Fraktion und drei Reitern:
@@ -78,7 +78,7 @@ Hilfe, Bugs & Ideen: [Discord](https://discord.gg/uEaAeNwx8R)
 - **Rings on the slots:** green = you already wear the best of the list, gold = upgrade available
 - **All slots:** the best item for every slot of the list at a glance, plus the best enchant per slot
 - **Best dungeons:** which dungeons give you the most upgrades in the chosen list, with every better item and percent. With the raid list: the best raids
-- Absolute BiS keeps its ★, only items that really exist in WoW Forever, only the best armor type for your class
+- "Absolute BiS" (★) and "Pre-raid BiS" are written on the item, only items that really exist in WoW Forever, only the best armor type for your class
 
 **Your character**
 - 3D model with name, level and faction, and three tabs:

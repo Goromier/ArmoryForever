@@ -1,5 +1,9 @@
 # ArmoryForever – Änderungen
 
+## 1.1.1 (25.12.2026)
+- „Absolute BiS“ und „Pre-Raid-BiS“ stehen wieder als Text direkt am Teil, in allen Listen im Reiter „Ausrüstung“: Stufe, Pre-Raid, Raid, „Alle Plätze“ und „Beste Dungeons“. Der Text ersetzt dort die Platznummer, die Punkte bleiben. Alle anderen Teile zeigen weiter #1, #2 usw.
+- Lange Fundorte laufen nicht mehr in die Kennzeichnung rechts. Der ganze Fundort steht wie bisher im Tooltip.
+
 ## 1.1.0 (21.12.2026)
 - Neues Aussehen: die Werkstatt der Addon Schmiede als Hintergrund mit einem leichten Nebel davor, statt dunklem Fenster.
 - Reiter „Ausrüstung“ neu aufgebaut: Oben wählst du die Liste – Stufe mit < und > (Start: deine Stufe), „Meine“, 20, 30, 40, 50, Pre-Raid und Raid. Klick auf einen Platz zeigt rechts die besten 8 Teile dieser Liste für deine Skillung, mit Prozent besser oder schwächer als dein angelegtes Teil.
