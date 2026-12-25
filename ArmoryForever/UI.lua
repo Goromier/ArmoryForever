@@ -21,7 +21,7 @@ local function ItemIcon(id)
   return icon or 134400
 end
 local function QualityHex(q)
-  -- Gruen (gewoehnlich) gedaempft, damit es auf dem Bild nicht grell wirkt
+  -- Gruen (gewoehnlich) gedaempft, damit es nicht grell wirkt
   if q == 2 then return "ff6fa86f" end
   local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
   if c and c.hex then return (c.hex:gsub("^|c", "")) end
@@ -54,24 +54,29 @@ ns.InstName = InstName
 ------------------------------------------------------------
 -- Rahmen-Helfer (Stil wie Paladin-Guide)
 ------------------------------------------------------------
+-- Farben: dunkel, leicht durchsichtig, schmale Kanten in gedaempftem Gold
+local EDGE = { 0.42, 0.34, 0.19 }
 local function Edge(f, r, g, b)
   local function line(p1, p2, w, h)
     local t = f:CreateTexture(nil, "BORDER")
     t:SetColorTexture(r, g, b, 1)
     t:SetPoint(p1); t:SetPoint(p2)
-    if w then t:SetWidth(w) else t:SetHeight(h) end
+    -- mindestens ein Bildpunkt, sonst verschwinden Linien bei kleiner UI-Skalierung
+    if PixelUtil and PixelUtil.SetWidth and PixelUtil.SetHeight then
+      if w then PixelUtil.SetWidth(t, w, 1) else PixelUtil.SetHeight(t, h, 1) end
+    elseif w then t:SetWidth(w) else t:SetHeight(h) end
   end
-  line("TOPLEFT", "TOPRIGHT", nil, 2)
-  line("BOTTOMLEFT", "BOTTOMRIGHT", nil, 2)
-  line("TOPLEFT", "BOTTOMLEFT", 2, nil)
-  line("TOPRIGHT", "BOTTOMRIGHT", 2, nil)
+  line("TOPLEFT", "TOPRIGHT", nil, 1)
+  line("BOTTOMLEFT", "BOTTOMRIGHT", nil, 1)
+  line("TOPLEFT", "BOTTOMLEFT", 1, nil)
+  line("TOPRIGHT", "BOTTOMRIGHT", 1, nil)
 end
-local function Panel(parent, a)
+local function Panel(parent)
   local t = parent:CreateTexture(nil, "BACKGROUND", nil, 1)
   t:SetAllPoints()
-  -- helles Design: warmes, durchscheinendes Braun statt Schwarz
-  -- Flaechen nur leicht abgedunkelt, damit der Hintergrund gut sichtbar bleibt
-  t:SetColorTexture(0.10, 0.06, 0.03, (a or 0.55) * 0.45)
+  -- etwas heller als das Fenster, damit sich die Felder abheben
+  t:SetColorTexture(0.17, 0.14, 0.09, 0.45)
+  Edge(parent, EDGE[1], EDGE[2], EDGE[3])
   return t
 end
 local function Button(parent, w, text)
@@ -295,7 +300,7 @@ local function BuildGearView(parent)
   local left = CreateFrame("Frame", nil, g)
   left:SetPoint("TOPLEFT", 10, -84)
   left:SetSize(LEFT_W, H - 84 - 46)
-  Panel(left, 0.5)
+  Panel(left)
   g.left = left
   local model = CreateFrame("DressUpModel", nil, left)
   model:SetPoint("TOPLEFT", 54, -8)
@@ -391,7 +396,7 @@ local function BuildGearView(parent)
   local lp = CreateFrame("Frame", nil, left)
   lp:SetPoint("TOPLEFT", 4, -32); lp:SetPoint("BOTTOMRIGHT", -4, 4)
   lp.bg = lp:CreateTexture(nil, "BACKGROUND")
-  lp.bg:SetAllPoints(); lp.bg:SetColorTexture(0.06, 0.04, 0.02, 0.95)
+  lp.bg:SetAllPoints(); lp.bg:SetColorTexture(0.09, 0.075, 0.05, 0.97)
   lp.title = lp:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   lp.title:SetPoint("TOPLEFT", 8, -6); lp.title:SetWidth(LEFT_W - 24); lp.title:SetJustifyH("LEFT")
   lp.sub = lp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -411,8 +416,8 @@ local function BuildGearView(parent)
   plate:SetPoint("BOTTOM", 0, 114)
   plate.bg = plate:CreateTexture(nil, "BACKGROUND")
   plate.bg:SetAllPoints()
-  plate.bg:SetColorTexture(0.20, 0.13, 0.06, 0.8)
-  Edge(plate, 0.8, 0.65, 0.1)
+  plate.bg:SetColorTexture(0.12, 0.10, 0.06, 0.85)
+  Edge(plate, EDGE[1], EDGE[2], EDGE[3])
   plate.text = plate:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   plate.text:SetPoint("CENTER", 0, 0)
   plate:SetFrameLevel((model:GetFrameLevel() or 1) + 5)
@@ -423,12 +428,12 @@ local function BuildGearView(parent)
   local right = CreateFrame("Frame", nil, g)
   right:SetPoint("TOPLEFT", left, "TOPRIGHT", 10, 0)
   right:SetPoint("BOTTOMRIGHT", -10, 46)
-  Panel(right, 0.55)
+  Panel(right)
   g.right = right
-  -- dunkles Band hinter Titel und Leiste, damit beides auf dem Bild gut lesbar ist
+  -- Band hinter Titel und Leiste
   local band = right:CreateTexture(nil, "BACKGROUND", nil, 2)
   band:SetPoint("TOPLEFT", 0, 0); band:SetPoint("TOPRIGHT", 0, 0); band:SetHeight(58)
-  band:SetColorTexture(0.08, 0.05, 0.02, 0.55)
+  band:SetColorTexture(0.24, 0.18, 0.08, 0.25)
   g.head = right:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   g.head:SetPoint("TOPLEFT", 10, -8)
   g.sub = right:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -741,9 +746,9 @@ local function FillRow(row, e, ri, eqRank, eqSlot)
   -- der Fundort steht in derselben Zeile: nur so breit, dass er nicht in die Kennzeichnung laeuft
   local w = LIST_W - 44
   row.src:SetWidth(math.max(60, math.min(w - 190, w - 62 - (row.badge:GetStringWidth() or 0))))
-  -- jede Zeile hat ihr eigenes dunkles Band, damit die Schrift auf dem Bild lesbar bleibt
-  if it.bis and not it.alt then row.bg:SetColorTexture(0.30, 0.22, 0.02, 0.72)
-  else row.bg:SetColorTexture(0.08, 0.05, 0.02, (ri % 2 == 0) and 0.70 or 0.60) end
+  -- jede zweite Zeile etwas heller, BiS-Teile mit goldenem Schimmer
+  if it.bis and not it.alt then row.bg:SetColorTexture(1, 0.82, 0, 0.12)
+  else row.bg:SetColorTexture(1, 0.92, 0.75, (ri % 2 == 0) and 0.06 or 0.025) end
   return wornBiS
 end
 
@@ -1660,7 +1665,7 @@ end
 local function PanePut(lp, i, y, h, a, b, c, d, e, tip)
   local r = PaneRow(lp, i)
   r:SetHeight(h)
-  r.bg:SetColorTexture(0.08, 0.05, 0.02, (i % 2 == 0) and 0.55 or 0.3)
+  r.bg:SetColorTexture(1, 0.92, 0.75, (i % 2 == 0) and 0.06 or 0.025)
   r.a:SetText(a or ""); r.b:SetText(b or ""); r.c:SetText(c or ""); r.d:SetText(d or ""); r.e:SetText(e or "")
   r.b:ClearAllPoints(); r.b:SetWidth(LEFT_W - 44 - 160); r.b:SetJustifyH("LEFT")
   if c then r.b:SetPoint("TOPLEFT", 70, -3) else r.b:SetPoint("LEFT", 70, 0) end
@@ -1989,7 +1994,7 @@ local function BuildBagView(parent)
   local v = CreateFrame("Frame", nil, parent)
   v:SetPoint("TOPLEFT", 10, -84)
   v:SetPoint("BOTTOMRIGHT", -10, 46)
-  Panel(v, 0.55)
+  Panel(v)
   v.head = v:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   v.head:SetPoint("TOPLEFT", 10, -8)
   v.sub = v:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -2051,7 +2056,7 @@ local function UpdateBagView(v)
     local c = ns.V_COLOR[e.ev.v] or ns.V_COLOR.side
     row.verdict:SetText(e.ev.text)
     row.verdict:SetTextColor(c[1], c[2], c[3])
-    row.bg:SetColorTexture(0.08, 0.05, 0.02, (i % 2 == 0) and 0.70 or 0.60)
+    row.bg:SetColorTexture(1, 0.92, 0.75, (i % 2 == 0) and 0.06 or 0.025)
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", 2, y)
     row:Show()
@@ -2123,7 +2128,7 @@ local function BuildRecipeView(parent)
   local v = CreateFrame("Frame", nil, parent)
   v:SetPoint("TOPLEFT", 10, -84)
   v:SetPoint("BOTTOMRIGHT", -10, 46)
-  Panel(v, 0.55)
+  Panel(v)
   v.head = v:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   v.head:SetPoint("TOPLEFT", 10, -8)
   v.sub = v:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -2378,7 +2383,7 @@ local function UpdateRecipeView(v)
     if r[14] == 1 then
       row.btn.extra[#row.btn.extra + 1] = L("Skill zum Erlernen geschätzt", "Skill to learn is an estimate")
     end
-    row.bg:SetColorTexture(0.08, 0.05, 0.02, (i % 2 == 0) and 0.70 or 0.60)
+    row.bg:SetColorTexture(1, 0.92, 0.75, (i % 2 == 0) and 0.06 or 0.025)
     row:ClearAllPoints(); row:SetPoint("TOPLEFT", 2, y); row:Show()
     y = y - 48
   end
@@ -2415,24 +2420,14 @@ local function BuildWindow()
     win:SetPoint("CENTER", UIParent, "CENTER", 0, 30)
   end
   tinsert(UISpecialFrames, "ArmoryForeverFrame")
+  -- dunkler Hintergrund, das Spiel scheint leicht durch
   local bg = win:CreateTexture(nil, "BACKGROUND", nil, -4)
   bg:SetAllPoints()
-  bg:SetColorTexture(0.84, 0.77, 0.63, 1)
-  -- Hintergrund aus der Addon Schmiede (heller Sandstein mit Wappen)
-  local art = win:CreateTexture(nil, "BACKGROUND", nil, -3)
-  art:SetAllPoints()
-  art:SetTexture("Interface\\AddOns\\ArmoryForever\\Background")
-  win.art = art
-  -- leichter Nebel zwischen Bild und Fenster-Inhalt
-  local fog = win:CreateTexture(nil, "BACKGROUND", nil, -2)
-  fog:SetAllPoints()
-  fog:SetTexture("Interface\\AddOns\\ArmoryForever\\Fog")
-  fog:SetAlpha(0.42)
-  win.fog = fog
+  bg:SetColorTexture(0.06, 0.05, 0.035, 0.92)
   local top = win:CreateTexture(nil, "BACKGROUND", nil, 0)
-  top:SetPoint("TOPLEFT", 4, -4); top:SetPoint("TOPRIGHT", -4, -4); top:SetHeight(72)
-  top:SetColorTexture(0.10, 0.06, 0.03, 0.45)
-  Edge(win, 0.8, 0.65, 0.1)
+  top:SetPoint("TOPLEFT", 1, -1); top:SetPoint("TOPRIGHT", -1, -1); top:SetHeight(75)
+  top:SetColorTexture(0.24, 0.18, 0.08, 0.40)
+  Edge(win, EDGE[1], EDGE[2], EDGE[3])
 
   local logo = win:CreateTexture(nil, "ARTWORK")
   logo:SetSize(40, 40)

@@ -47,7 +47,7 @@
 - **Inspizieren:** die Ausrüstung eines anderen Spielers mit seiner BiS-Liste vergleichen
 - **Suche** nach Name, Boss, Instanz oder Ort; **Kartennadeln** mit Alt-Klick (mit TomTom als Pfeil)
 - Skillung wird automatisch erkannt, **Deutsch und Englisch**, Einstellungen unter Esc > Optionen > AddOns, **Minimap-Knopf**, Tastenbelegung
-- Neues Aussehen: die Werkstatt der Addon Schmiede als Hintergrund
+- Dunkles, leicht durchsichtiges Fenster mit schmalen goldenen Kanten
 
 **Befehle**
 `/armory` (auch `/bis`) – Fenster öffnen
@@ -110,7 +110,7 @@ Hilfe, Bugs & Ideen: [Discord](https://discord.gg/uEaAeNwx8R)
 - **Inspect:** compare another player's gear with their BiS list
 - **Search** by name, boss, instance or place; **map pins** with Alt-click (TomTom arrow if installed)
 - Spec detected automatically, **German and English**, settings under Esc > Options > AddOns, **minimap button**, key binding
-- New look: the Addon Schmiede workshop as background
+- Dark, slightly transparent window with thin golden edges
 
 **Commands**
 `/armory` (also `/bis`) – open the window
