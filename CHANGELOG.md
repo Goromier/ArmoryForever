@@ -4,6 +4,7 @@
 - Neues Aussehen: dunkles, leicht durchsichtiges Fenster mit schmalen goldenen Kanten. Das Hintergrundbild und der Nebel sind weg, das Addon ist dadurch rund 2 MB kleiner.
 - „Absolute BiS“ und „Pre-Raid-BiS“ stehen wieder als Text direkt am Teil, in allen Listen im Reiter „Ausrüstung“: Stufe, Pre-Raid, Raid, „Alle Plätze“ und „Beste Dungeons“. Der Text ersetzt dort die Platznummer, die Punkte bleiben. Alle anderen Teile zeigen weiter #1, #2 usw.
 - Lange Fundorte laufen nicht mehr in die Kennzeichnung rechts. Der ganze Fundort steht wie bisher im Tooltip.
+- Behoben: Lua-Fehler und fehlender Hilfetext, wenn man über die Knöpfe der Listen-Leiste fährt (Stufe, „Meine“, 20 bis 50, Pre-Raid, Raid).
 
 ## 1.1.0 (21.12.2026)
 - Neues Aussehen: die Werkstatt der Addon Schmiede als Hintergrund mit einem leichten Nebel davor, statt dunklem Fenster.
