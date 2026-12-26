@@ -15,7 +15,7 @@
 - **Ringe an den Plätzen:** grün = du trägst schon das Beste der Liste, gold = Upgrade möglich
 - **Alle Plätze:** das beste Teil jedes Platzes auf einen Blick, dazu die beste Verzauberung je Platz
 - **Beste Dungeons:** welche Dungeons dir in der gewählten Liste die meisten Upgrades bringen, mit allen besseren Teilen und Prozent. Bei der Liste Raid: die besten Schlachtzüge
-- Absolute BiS behält ihren ★, nur Gegenstände, die es in WoW Forever wirklich gibt, nur die beste Rüstungsart deiner Klasse
+- „Absolute BiS“ (★) und „Pre-Raid-BiS“ stehen als Text am Teil, nur Gegenstände, die es in WoW Forever wirklich gibt, nur die beste Rüstungsart deiner Klasse
 
 **Dein Charakter**
 - 3D-Modell mit Name, Stufe und Fraktion und drei Reitern:
@@ -47,7 +47,7 @@
 - **Inspizieren:** die Ausrüstung eines anderen Spielers mit seiner BiS-Liste vergleichen
 - **Suche** nach Name, Boss, Instanz oder Ort; **Kartennadeln** mit Alt-Klick (mit TomTom als Pfeil)
 - Skillung wird automatisch erkannt, **Deutsch und Englisch**, Einstellungen unter Esc > Optionen > AddOns, **Minimap-Knopf**, Tastenbelegung
-- Neues Aussehen: die Werkstatt der Addon Schmiede als Hintergrund
+- Dunkles, leicht durchsichtiges Fenster mit schmalen goldenen Kanten
 
 **Befehle**
 `/armory` (auch `/bis`) – Fenster öffnen
@@ -78,7 +78,7 @@ Hilfe, Bugs & Ideen: [Discord](https://discord.gg/uEaAeNwx8R)
 - **Rings on the slots:** green = you already wear the best of the list, gold = upgrade available
 - **All slots:** the best item for every slot of the list at a glance, plus the best enchant per slot
 - **Best dungeons:** which dungeons give you the most upgrades in the chosen list, with every better item and percent. With the raid list: the best raids
-- Absolute BiS keeps its ★, only items that really exist in WoW Forever, only the best armor type for your class
+- "Absolute BiS" (★) and "Pre-raid BiS" are written on the item, only items that really exist in WoW Forever, only the best armor type for your class
 
 **Your character**
 - 3D model with name, level and faction, and three tabs:
@@ -110,7 +110,7 @@ Hilfe, Bugs & Ideen: [Discord](https://discord.gg/uEaAeNwx8R)
 - **Inspect:** compare another player's gear with their BiS list
 - **Search** by name, boss, instance or place; **map pins** with Alt-click (TomTom arrow if installed)
 - Spec detected automatically, **German and English**, settings under Esc > Options > AddOns, **minimap button**, key binding
-- New look: the Addon Schmiede workshop as background
+- Dark, slightly transparent window with thin golden edges
 
 **Commands**
 `/armory` (also `/bis`) – open the window

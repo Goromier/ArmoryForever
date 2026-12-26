@@ -1,5 +1,5 @@
 ------------------------------------------------------------
--- ArmoryForever 1.1.0 – Goromier (Addon Schmiede Forever)
+-- ArmoryForever 1.1.1 – Goromier (Addon Schmiede Forever)
 -- Bewertet Ausruestung fuer deine Klasse und Skillung:
 --  * Tooltip: BiS-Hinweis (deine Skillung, andere Skillungen, auf Wunsch alle Klassen)
 --    und ein Urteil: Behalten / Upgrade / Spaeter / Weg damit – mit Grund
@@ -8,7 +8,7 @@
 -- Befehl: /armory (auch /bis)
 ------------------------------------------------------------
 local ADDON, ns = ...
-ns.VERSION = "1.1.0"
+ns.VERSION = "1.1.1"
 
 local CLIENT_DE = (GetLocale() == "deDE")
 ns.IS_DE = CLIENT_DE
@@ -147,7 +147,7 @@ local function BuildIndex()
         if not it.f or it.f == ns.player.faction then rank[g] = (rank[g] or 0) + 1 end
         local t = ns.INDEX[it.id]
         if not t then t = {}; ns.INDEX[it.id] = t end
-        t[#t + 1] = { cls = cls, spec = spec, slot = it.s, bis = it.bis, alt = it.alt, fill = it.fill, f = it.f, rank = rank[(it.s == "TWOHAND") and "MAINHAND" or it.s] or 0 }
+        t[#t + 1] = { cls = cls, spec = spec, slot = it.s, bis = it.bis, pre = it.pre, alt = it.alt, fill = it.fill, f = it.f, rank = rank[(it.s == "TWOHAND") and "MAINHAND" or it.s] or 0 }
       end
     end
   end
@@ -341,6 +341,14 @@ function ns.RankIn(cls, spec, id)
     end
   end
   if best then return best.rank, best.slot, best.bis and not best.alt end
+end
+
+--- Kennzeichnung eines Teils auf der BiS-Liste einer Klasse/Skillung -> bis, pre, alt
+-- Nur fuer den gefragten Platz: eine Waffe kann in der Schildhand BiS sein und in der Waffenhand nicht.
+function ns.BisMarks(cls, spec, id, slot)
+  for _, h in ipairs(ns.INDEX[id] or {}) do
+    if h.cls == cls and h.spec == spec and h.slot == slot and FactionOK(h.f) then return h.bis, h.pre, h.alt end
+  end
 end
 
 -- Ist der Gegenstand im Platz inv BiS fuer die aktuelle Skillung?
