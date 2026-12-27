@@ -6,6 +6,7 @@
 - Lange Fundorte laufen nicht mehr in die Kennzeichnung rechts. Der ganze Fundort steht wie bisher im Tooltip.
 - Behoben: Lua-Fehler und fehlender Hilfetext, wenn man über die Knöpfe der Listen-Leiste fährt (Stufe, „Meine“, 20 bis 50, Pre-Raid, Raid).
 - Behoben: Im Reiter „Sets“ gelten „Absolute BiS“, „Pre-Raid-BiS“ und die Platznummer jetzt nur für die gewählte Skillung. Vorher zeigten manche Sets die Kennzeichnung einer anderen Skillung. Sets mit BiS-Teilen deiner Skillung stehen oben.
+- Ist der Fundort eines Teils nicht bekannt, steht dort jetzt „Fundort noch unbekannt“ statt „Unbekannt source“ oder „Set-Teil“.
 
 ## 1.1.0 (21.12.2026)
 - Neues Aussehen: die Werkstatt der Addon Schmiede als Hintergrund mit einem leichten Nebel davor, statt dunklem Fenster.

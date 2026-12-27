@@ -171,7 +171,7 @@ local function ListEntries(cls, spec)
 end
 local function LooseIt(id, slot)
   local r = ns.LV and ns.LV[id]
-  local it = { s = slot, id = id, n = r and r[9] or ("#" .. id), k = "drop", en = "Set piece", de = "Set-Teil" }
+  local it = { s = slot, id = id, n = r and r[9] or ("#" .. id), k = "drop", en = "Source not known yet", de = "Fundort noch unbekannt" }
   if r then
     it.k = r[3]; it.en = r[4]; it.de = r[5]; it.i = (r[7] ~= "" and r[7]) or nil
   end
