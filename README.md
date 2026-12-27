@@ -9,7 +9,7 @@
 **ArmoryForever** zeigt dir, was du tragen solltest, wo du es bekommst, wie du es verzauberst und was du mit den Sachen in deinen Taschen machst, für **alle 9 Klassen und alle 27 Skillungen**, von Stufe 1 bis zu den Schlachtzügen.
 
 **Ausrüstung: die besten Teile für deine Liste**
-- Oben wählst du die Liste: deine **Stufe** mit < und >, **„Meine“**, **20 · 30 · 40 · 50**, **Pre-Raid** oder **Raid**
+- Oben wählst du die Liste: deine **Stufe** mit < und >, **„Meine“**, **20 · 30 · 40 · 50**, **Pre-Raid**, **Raid** oder **Absolute BiS**
 - Klick auf einen Platz deines Charakters zeigt die **besten 8 Teile** dafür, sortiert nach **Punkten für deine Skillung**, mit **Prozent besser oder schwächer** als dein Teil
 - Klick auf ein Teil öffnet **seine eigene Seite**: wie du es bekommst (Art, Fundort, Ort, Stufe, Rezept), wie gut es ist, **Kartennadel** und **Anprobieren**, mit „Zurück“ zur Liste
 - **Ringe an den Plätzen:** grün = du trägst schon das Beste der Liste, gold = Upgrade möglich
@@ -51,7 +51,7 @@
 
 **Befehle**
 `/armory` (auch `/bis`) – Fenster öffnen
-`/armory leveln` – alle Plätze für deine Stufe · `/armory preraid` · `/armory raid` · `/armory dungeons`
+`/armory leveln` – alle Plätze für deine Stufe · `/armory preraid` · `/armory raid` · `/armory absolut` · `/armory dungeons`
 `/armory sets` · `/armory rezepte` · `/armory taschen` · `/armory wunsch` · `/armory inspizieren` · `/armory twinks`
 `/armory suche <Text>` · `/armory skillung <Name>` (oder `auto`) · `/armory optionen` · `/armory minimap` · `/armory reset`
 
@@ -72,7 +72,7 @@ Hilfe, Bugs & Ideen: [Discord](https://discord.gg/uEaAeNwx8R)
 **ArmoryForever** shows you what to wear, where to get it, how to enchant it and what to do with the items in your bags, for **all 9 classes and all 27 specs**, from level 1 to raids.
 
 **Gear: the best items for your list**
-- Pick a list at the top: your **level** with < and >, **"Mine"**, **20 · 30 · 40 · 50**, **Pre-raid** or **Raid**
+- Pick a list at the top: your **level** with < and >, **"Mine"**, **20 · 30 · 40 · 50**, **Pre-raid**, **Raid** or **Absolute BiS**
 - Click a slot on your character and see the **best 8 items** for it, sorted by **points for your spec**, with **percent better or weaker** than what you wear
 - Click an item to open **its own page**: how to get it (type, source, place, level, recipe), how good it is, **map pin** and **try-on**, with "Back" to the list
 - **Rings on the slots:** green = you already wear the best of the list, gold = upgrade available
@@ -114,7 +114,7 @@ Hilfe, Bugs & Ideen: [Discord](https://discord.gg/uEaAeNwx8R)
 
 **Commands**
 `/armory` (also `/bis`) – open the window
-`/armory leveling` – all slots for your level · `/armory preraid` · `/armory raid` · `/armory dungeons`
+`/armory leveling` – all slots for your level · `/armory preraid` · `/armory raid` · `/armory absolute` · `/armory dungeons`
 `/armory sets` · `/armory recipes` · `/armory bags` · `/armory wish` · `/armory inspect` · `/armory alts`
 `/armory search <text>` · `/armory spec <name>` (or `auto`) · `/armory options` · `/armory minimap` · `/armory reset`
 

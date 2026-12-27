@@ -449,7 +449,7 @@ local function BuildGearView(parent)
   g.fInst:SetScript("OnClick", function() ns.db.filter = "instances"; ns.UpdateWindow(false) end)
   -- Suchfeld
   local sb = CreateFrame("EditBox", "ArmoryForeverSearchBox", right, "InputBoxTemplate")
-  sb:SetSize(130, 20)
+  sb:SetSize(100, 20)
   sb:SetPoint("TOPRIGHT", -14, -34)
   sb:SetAutoFocus(false)
   sb:SetMaxLetters(40)
@@ -489,10 +489,10 @@ local function BuildGearView(parent)
   sb.SearchHint = SearchHint
   g.search = sb
 
-  -- Listen-Leiste: Stufe < > · Meine · 20 30 40 50 · Pre-Raid · Raid
+  -- Listen-Leiste: Stufe < > · Meine · 20 30 40 50 · Pre-Raid · Raid · Absolute BiS
   local bar = CreateFrame("Frame", nil, right)
   bar:SetPoint("TOPLEFT", 8, -32)
-  bar:SetSize(430, 22)
+  bar:SetSize(464, 22)
   local function Tip(b, de, en)
     b:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -522,18 +522,19 @@ local function BuildGearView(parent)
   bar.up = Button(bar, 22, ">"); bar.up:SetPoint("LEFT", bar.num, "RIGHT", 1, 0)
   bar.up:SetScript("OnClick", function() StepLvl(1) end)
   Tip(bar.up, "Eine Stufe mehr (Umschalt: 5)", "One level more (shift: 5)")
-  bar.mine = Button(bar, 54, ""); bar.mine:SetPoint("LEFT", bar.up, "RIGHT", 4, 0)
+  bar.mine = Button(bar, 50, ""); bar.mine:SetPoint("LEFT", bar.up, "RIGHT", 4, 0)
   bar.mine:SetScript("OnClick", function() SetList("lvl", nil, true) end)
   Tip(bar.mine, "Beste Teile bis zu deiner Stufe", "Best items up to your level")
   bar.lists = {}
   local prev = bar.mine
-  for _, t in ipairs({ { "lvl", 20, 32 }, { "lvl", 30, 32 }, { "lvl", 40, 32 }, { "lvl", 50, 32 }, { "pre", nil, 70 }, { "raid", nil, 50 } }) do
+  for _, t in ipairs({ { "lvl", 20, 30 }, { "lvl", 30, 30 }, { "lvl", 40, 30 }, { "lvl", 50, 30 }, { "pre", nil, 62 }, { "raid", nil, 44 }, { "abs", nil, 92 } }) do
     local b = Button(bar, t[3], t[2] and tostring(t[2]) or "")
     b:SetPoint("LEFT", prev, "RIGHT", (prev == bar.mine) and 8 or 2, 0)
     b.kind, b.lvl = t[1], t[2]
     b:SetScript("OnClick", function(self) SetList(self.kind, self.lvl) end)
     if t[2] then Tip(b, "Beste Teile bis Stufe " .. t[2], "Best items up to level " .. t[2])
-    elseif t[1] == "pre" then Tip(b, "Pre-Raid-BiS: das Beste aus Dungeons, Quests, Berufen und Ruf auf Stufe 60", "Pre-raid BiS: the best from dungeons, quests, crafting and reputation at level 60")
+    elseif t[1] == "pre" then Tip(b, "Pre-Raid-BiS: das Beste aus Dungeons, Quests, Berufen und Ruf auf Stufe 60, ohne Absolute BiS", "Pre-raid BiS: the best from dungeons, quests, crafting and reputation at level 60, without absolute BiS")
+    elseif t[1] == "abs" then Tip(b, "Absolute BiS: nur die besten Teile des Spiels für deine Skillung, egal woher", "Absolute BiS: only the best items in the game for your spec, from any source")
     else Tip(b, "Raid-BiS: das Beste aus Schlachtzügen", "Raid BiS: the best from raids") end
     bar.lists[#bar.lists + 1] = b
     prev = b
@@ -1090,6 +1091,14 @@ end
 
 -- Pre-Raid-BiS (Dungeons, Quests, Berufe, Ruf ab Stufe X) und Raid-BiS (alle Schlachtzug-Teile, absolute BiS zuerst)
 local BIS_ORDER = { "HEAD", "NECK", "SHOULDER", "BACK", "CHEST", "WRIST", "HANDS", "WAIST", "LEGS", "FEET", "FINGER", "TRINKET", "MAINHAND", "TWOHAND", "OFFHAND", "RANGED", "RELIC" }
+-- Absolute BiS stehen in ihrer eigenen Liste (Alternativen zaehlen nicht dazu)
+local function IsAbsolute(it)
+  return (it.bis and not it.alt) and true or false
+end
+-- Liste Pre-Raid: nichts aus Schlachtzuegen und PvP, und keine absoluten BiS-Teile
+local function IsPreRaid(it)
+  return it.k ~= "raid" and it.k ~= "pvp" and not IsAbsolute(it)
+end
 local function ReqLevel(id)
   local r = ns.LV and ns.LV[id]
   if r and r[2] and r[2] > 0 then return r[2] end
@@ -1118,7 +1127,7 @@ function RenderBisTab(g, raid)
         local grp = (it.s == "TWOHAND") and "MAINHAND" or it.s
         rank[grp] = (rank[grp] or 0) + 1
         local ok
-        if raid then ok = it.k == "raid" else ok = it.k ~= "raid" and it.k ~= "pvp" end
+        if raid then ok = it.k == "raid" else ok = IsPreRaid(it) end
         if ok then
           local name, _, quality, ilvl = GetItemInfoF(it.id)
           if not name then pending = true; ns.RequestItem(it.id) end
@@ -1180,13 +1189,13 @@ function RenderBisTab(g, raid)
 end
 
 ------------------------------------------------------------
--- Ausruestung: Listen (Stufe 1-60, Pre-Raid, Raid)
+-- Ausruestung: Listen (Stufe 1-60, Pre-Raid, Raid, Absolute BiS)
 --  Aufbau: Platz waehlen -> die besten 8 Teile der Liste -> eigene Seite pro Teil
 ------------------------------------------------------------
 function ns.GearList()
   local f = ns.LevelFilter()
   local kind = f.glist or "lvl"
-  if kind ~= "lvl" and kind ~= "pre" and kind ~= "raid" then kind = "lvl" end
+  if kind ~= "lvl" and kind ~= "pre" and kind ~= "raid" and kind ~= "abs" then kind = "lvl" end
   local own = f.glvl == nil
   local lvl = f.glvl or UnitLevel("player") or 60
   if kind ~= "lvl" then lvl = 60 end
@@ -1195,6 +1204,7 @@ end
 local function ListName(kind, lvl, own)
   if kind == "pre" then return L("Pre-Raid-BiS", "Pre-raid BiS") end
   if kind == "raid" then return L("Raid-BiS", "Raid BiS") end
+  if kind == "abs" then return "Absolute BiS" end
   return L("Stufe ", "Level ") .. lvl .. (own and L(" (deine)", " (yours)") or "")
 end
 local function SlotTitle(inv)
@@ -1222,16 +1232,16 @@ local function BuildPicks(cls, spec, kind, lvl)
     return picks, pending
   end
   local list = ns.BIS[cls] and ns.BIS[cls][spec]
-  local raid = kind == "raid"
+  local raid, abs = kind == "raid", kind == "abs"
   local minL = ns.LevelFilter().pre or 55
   local cnt = {}
   if list then
     for _, it in ipairs(list.items) do
       if ns.FactionOK(it.f) then
         local ok
-        if raid then ok = it.k == "raid" else ok = it.k ~= "raid" and it.k ~= "pvp" end
+        if abs then ok = IsAbsolute(it) elseif raid then ok = it.k == "raid" else ok = IsPreRaid(it) end
         local req = ReqLevel(it.id)
-        if ok and not raid and req and req > 0 and req < minL then ok = false end
+        if ok and kind == "pre" and req and req > 0 and req < minL then ok = false end
         if ok then
           local name, link, quality, ilvl = GetItemInfoF(it.id)
           if not name then pending = true; ns.RequestItem(it.id) end
@@ -1394,8 +1404,9 @@ end
 
 -- Beste Dungeons (oder Schlachtzuege): wo du in dieser Liste die meisten Upgrades bekommst
 local function RenderDungeons(g, picks, kind, lvl, own, cls, spec, loading)
-  local want = (kind == "raid") and "raid" or "dungeon"
-  g.head:SetText((kind == "raid" and L("Beste Schlachtzüge", "Best raids") or L("Beste Dungeons", "Best dungeons")) .. " – " .. ListName(kind, lvl, own))
+  -- Absolute BiS kommen aus Dungeons und Schlachtzuegen
+  local want = { raid = kind == "raid" or kind == "abs", dungeon = kind ~= "raid" }
+  g.head:SetText((kind == "raid" and L("Beste Schlachtzüge", "Best raids") or kind == "abs" and L("Beste Instanzen", "Best instances") or L("Beste Dungeons", "Best dungeons")) .. " – " .. ListName(kind, lvl, own))
   local eqKnown = OwnView() or InspView()
   local function EqScore(key)
     local invs = (key == "TWOHAND" or key == "MAINHAND") and { 16 } or (ns.SLOT_INV[key] or {})
@@ -1412,7 +1423,7 @@ local function RenderDungeons(g, picks, kind, lvl, own, cls, spec, loading)
     local eq = eqKnown and EqScore(key) or nil
     local grp = (key == "TWOHAND") and "MAINHAND" or key
     for _, e in ipairs(arr) do
-      if e.it.k == want and e.it.i and e.score then
+      if want[e.it.k] and e.it.i and e.score then
         local gain
         if eq == nil then gain = 0.0001
         elseif eq <= 0 then gain = 1
@@ -1487,6 +1498,7 @@ local function RenderSlotTop(g, slot, picks, kind, lvl, own, cls, spec, loading)
   if ri == 0 then
     hi = hi + 1
     y = y - PutHead(g, hi, "|cffe2d9c4" .. (loading and L("Teile werden geladen …", "Loading items …") or
+      kind == "abs" and L("Für diesen Platz ist noch kein Absolute BiS eingetragen. Schau in die Listen Pre-Raid und Raid.", "No absolute BiS is listed for this slot yet. Check the pre-raid and raid lists.") or
       L("Für diesen Platz gibt es in dieser Liste nichts. Probier eine andere Liste oben.", "Nothing for this slot in this list. Try another list above.")) .. "|r", y)
   end
   hi, y = PutEnchants(g, hi, y, slot, cls, spec, lvl, 3)
@@ -1919,7 +1931,7 @@ local function UpdateGearView(g)
   bar.mine:SetText(L("Meine", "Mine"))
   if kind == "lvl" and own then bar.mine:LockHighlight() else bar.mine:UnlockHighlight() end
   for _, b in ipairs(bar.lists) do
-    if b.kind == "pre" then b:SetText(L("Pre-Raid", "Pre-raid")) elseif b.kind == "raid" then b:SetText("Raid") end
+    if b.kind == "pre" then b:SetText(L("Pre-Raid", "Pre-raid")) elseif b.kind == "raid" then b:SetText("Raid") elseif b.kind == "abs" then b:SetText("Absolute BiS") end
     if b.kind == kind and (kind ~= "lvl" or (not own and b.lvl == lvl)) then b:LockHighlight() else b:UnlockHighlight() end
   end
   g.plate:SetShown(gearish)
@@ -2566,7 +2578,7 @@ function ns.UpdateWindow(keepScroll)
     win.gear.overview:SetText(L("Alle Plätze", "All slots"))
     if view.tab == "plan" then win.gear.overview:LockHighlight() else win.gear.overview:UnlockHighlight() end
     local kindNow = ns.GearList()
-    win.gear.dung:SetText(kindNow == "raid" and L("Beste Raids", "Best raids") or L("Beste Dungeons", "Best dungeons"))
+    win.gear.dung:SetText(kindNow == "raid" and L("Beste Raids", "Best raids") or kindNow == "abs" and L("Beste Instanzen", "Best instances") or L("Beste Dungeons", "Best dungeons"))
     if view.tab == "dungeons" then win.gear.dung:LockHighlight() else win.gear.dung:UnlockHighlight() end
   end
   win.optBtn:SetText(L("Einstellungen", "Settings"))
@@ -2889,7 +2901,7 @@ SlashCmdList.ARMORYFOREVER = function(msg)
     ns.Print(L("/armory sets  – Set-Übersicht deiner Klasse · /armory suche <Text>  – Teile suchen (Name, Boss, Instanz)", "/armory sets  – set overview for your class · /armory search <text>  – find items (name, boss, instance)"))
     ns.Print(L("/armory leveln  – Ausrüstung: alle Plätze, bestes Teil für deine Stufe · /armory rezepte  – alle Rezepte nach Beruf", "/armory leveling  – gear: all slots, best item for your level · /armory recipes  – every recipe by profession"))
     ns.Print(L("/armory dungeons  – beste Dungeons für deine Liste (bei Raid: beste Schlachtzüge)", "/armory dungeons  – best dungeons for your list (with raid: best raids)"))
-    ns.Print(L("/armory preraid  – Ausrüstung mit der Liste Pre-Raid · /armory raid  – Ausrüstung mit der Liste Raid", "/armory preraid  – gear with the pre-raid list · /armory raid  – gear with the raid list"))
+    ns.Print(L("/armory preraid  – Ausrüstung mit der Liste Pre-Raid · /armory raid  – Ausrüstung mit der Liste Raid · /armory absolut  – nur Absolute BiS", "/armory preraid  – gear with the pre-raid list · /armory raid  – gear with the raid list · /armory absolute  – absolute BiS only"))
     ns.Print(L("Ausrüstung: Platz anklicken = BiS-Liste und alle weiteren Teile im Stufenbereich oben · Knopf „Alle Plätze“ = Übersicht für eine Stufe", "Gear: click a slot = BiS list and every other item in the level range above · \"All slots\" button = overview for a level"))
     ns.Print(L("Alt-Klick auf ein Teil im Fenster setzt eine Kartennadel zum Fundort.", "Alt-click an item in the window to set a map pin to its source."))
     ns.Print(L("/armory twinks  – deine Charaktere; /armory twink <Name> blendet einen aus oder ein", "/armory alts  – your characters; /armory alt <name> hides or shows one"))
@@ -2942,6 +2954,9 @@ SlashCmdList.ARMORYFOREVER = function(msg)
     ns.Toggle("gear")
   elseif cmd == "raid" or cmd == "raidbis" or cmd == "raid-bis" then
     ns.LevelFilter().glist = "raid"; if ns.view then ns.view.detail = nil end
+    ns.Toggle("gear")
+  elseif cmd == "absolut" or cmd == "absolute" or cmd == "absolutebis" then
+    ns.LevelFilter().glist = "abs"; if ns.view then ns.view.detail = nil end
     ns.Toggle("gear")
   elseif cmd == "sets" or cmd == "set" then
     ns.Toggle("sets")
