@@ -7529,7 +7529,7 @@ ns.LV = {
   [278405] = { 4, 60, "raid", "Nythus the Dreambound (Hyjal Summit)", "Nythus the Dreambound (Hyjalgipfel)", { sta=14,int=13,heal=33,damageDone=11 }, "Hyjal Summit", "", "Despair's End", "" },
   [286597] = { 2, 55, "drop", "Huricanian (Silithus)", "Huricanian (Silithus)", { spi=11,heal=19,damageDone=6 }, "", "", "Calm Air Band", "Band der stillen Winde" },
   [278407] = { 4, 60, "raid", "Mave Whisperwind (Hyjal Summit)", "Mave Whisperwind (Hyjalgipfel)", { sta=23,int=13,crit=1,heal=26,damageDone=9,armor=63,kind="Cloth" }, "Hyjal Summit", "", "Gloves of Flourishing Grace", "" },
-  [278408] = { 4, 60, "drop", "Source not known yet", "Fundort noch unbekannt", { int=19,heal=62,damageDone=21,armor=173,mp5=10,kind="Leather" }, "", "", "Chaps of Faded Reverie", "" },
+  [278408] = { 4, 60, "raid", "Mave Whisperwind (Hyjal Summit)", "Mave Whisperwind (Hyjalgipfel)", { int=19,heal=62,damageDone=21,armor=173,mp5=10,kind="Leather" }, "Hyjal Summit", "", "Chaps of Faded Reverie", "" },
   [11923] = { 3, 52, "drop", "Found inside another item", "In einem anderen Gegenstand", { heal=124,damageDone=41,dps=25,spd=2.7 }, "", "", "The Hammer of Grace", "Der Hammer der Anmut" },
   [8108] = { 2, 42, "world", "World drop (level 40-49)", "Weltdrop (Stufe 40-49)", { sta=3,int=10,armor=27,kind="Cloth" }, "", "", "Hibernal Bracers", "Armschienen des Winterschlafs" },
   [8109] = { 2, 41, "world", "World drop (level 40-48)", "Weltdrop (Stufe 40-48)", { sta=4,spi=9,armor=30,kind="Cloth" }, "", "", "Hibernal Cloak", "Umhang des Winterschlafs" },

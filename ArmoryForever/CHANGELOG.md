@@ -5,6 +5,7 @@
 - „Absolute BiS“ und „Pre-Raid-BiS“ stehen wieder als Text direkt am Teil, in allen Listen im Reiter „Ausrüstung“: Stufe, Pre-Raid, Raid, „Alle Plätze“ und „Beste Dungeons“. Der Text ersetzt dort die Platznummer, die Punkte bleiben. Alle anderen Teile zeigen weiter #1, #2 usw.
 - Neue Liste „Absolute BiS“ neben „Raid“: zeigt für jede Skillung alle absoluten BiS-Teile aller Plätze auf einmal und nur diese, egal ob aus Schlachtzug, Dungeon, Beruf, Ruf, Quest oder PvP. Befehl: /armory absolut.
 - Die Liste „Pre-Raid“ zeigt keine absoluten BiS-Teile mehr.
+- Absolute BiS ist jetzt für jede Skillung an jedem Platz eingetragen: 49 Teile ergänzt, darunter der zweite Ring bei acht Zauberer-Skillungen, nach den BiS-Listen für WoW Forever auf Wowhead und Icy Veins. Zwei Heiler-Stäbe zählen jetzt als Zweihandwaffe.
 - Lange Fundorte laufen nicht mehr in die Kennzeichnung rechts. Der ganze Fundort steht wie bisher im Tooltip.
 - Behoben: Lua-Fehler und fehlender Hilfetext, wenn man über die Knöpfe der Listen-Leiste fährt (Stufe, „Meine“, 20 bis 50, Pre-Raid, Raid).
 - Behoben: Im Reiter „Sets“ gelten „Absolute BiS“, „Pre-Raid-BiS“ und die Platznummer jetzt nur für die gewählte Skillung. Vorher zeigten manche Sets die Kennzeichnung einer anderen Skillung. Sets mit BiS-Teilen deiner Skillung stehen oben.
