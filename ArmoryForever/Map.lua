@@ -168,6 +168,7 @@ function ns.PinSpots(it)
   if inst and INST_ZONE[inst] then return { { INST_ZONE[inst] } }, ns.InstName and ns.InstName(inst) or inst end
   -- Gebiet im Fundort-Text
   local src = it.en or ""
+  if it.k == "craft" and ns.RecipeSource then src = src .. " " .. (ns.RecipeSource(it.id) or "") end
   for z in pairs(ZONE_DE) do
     if src:find(z, 1, true) then return { { z } }, ZoneName(z) end
   end

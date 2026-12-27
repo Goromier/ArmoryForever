@@ -21,7 +21,7 @@ local function ItemIcon(id)
   return icon or 134400
 end
 local function QualityHex(q)
-  -- Gruen (gewoehnlich) gedaempft, damit es auf dem Bild nicht grell wirkt
+  -- Gruen (gewoehnlich) gedaempft, damit es nicht grell wirkt
   if q == 2 then return "ff6fa86f" end
   local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
   if c and c.hex then return (c.hex:gsub("^|c", "")) end
@@ -54,24 +54,29 @@ ns.InstName = InstName
 ------------------------------------------------------------
 -- Rahmen-Helfer (Stil wie Paladin-Guide)
 ------------------------------------------------------------
+-- Farben: dunkel, leicht durchsichtig, schmale Kanten in gedaempftem Gold
+local EDGE = { 0.42, 0.34, 0.19 }
 local function Edge(f, r, g, b)
   local function line(p1, p2, w, h)
     local t = f:CreateTexture(nil, "BORDER")
     t:SetColorTexture(r, g, b, 1)
     t:SetPoint(p1); t:SetPoint(p2)
-    if w then t:SetWidth(w) else t:SetHeight(h) end
+    -- mindestens ein Bildpunkt, sonst verschwinden Linien bei kleiner UI-Skalierung
+    if PixelUtil and PixelUtil.SetWidth and PixelUtil.SetHeight then
+      if w then PixelUtil.SetWidth(t, w, 1) else PixelUtil.SetHeight(t, h, 1) end
+    elseif w then t:SetWidth(w) else t:SetHeight(h) end
   end
-  line("TOPLEFT", "TOPRIGHT", nil, 2)
-  line("BOTTOMLEFT", "BOTTOMRIGHT", nil, 2)
-  line("TOPLEFT", "BOTTOMLEFT", 2, nil)
-  line("TOPRIGHT", "BOTTOMRIGHT", 2, nil)
+  line("TOPLEFT", "TOPRIGHT", nil, 1)
+  line("BOTTOMLEFT", "BOTTOMRIGHT", nil, 1)
+  line("TOPLEFT", "BOTTOMLEFT", 1, nil)
+  line("TOPRIGHT", "BOTTOMRIGHT", 1, nil)
 end
-local function Panel(parent, a)
+local function Panel(parent)
   local t = parent:CreateTexture(nil, "BACKGROUND", nil, 1)
   t:SetAllPoints()
-  -- helles Design: warmes, durchscheinendes Braun statt Schwarz
-  -- Flaechen nur leicht abgedunkelt, damit der Hintergrund gut sichtbar bleibt
-  t:SetColorTexture(0.10, 0.06, 0.03, (a or 0.55) * 0.45)
+  -- etwas heller als das Fenster, damit sich die Felder abheben
+  t:SetColorTexture(0.17, 0.14, 0.09, 0.45)
+  Edge(parent, EDGE[1], EDGE[2], EDGE[3])
   return t
 end
 local function Button(parent, w, text)
@@ -295,7 +300,7 @@ local function BuildGearView(parent)
   local left = CreateFrame("Frame", nil, g)
   left:SetPoint("TOPLEFT", 10, -84)
   left:SetSize(LEFT_W, H - 84 - 46)
-  Panel(left, 0.5)
+  Panel(left)
   g.left = left
   local model = CreateFrame("DressUpModel", nil, left)
   model:SetPoint("TOPLEFT", 54, -8)
@@ -391,7 +396,7 @@ local function BuildGearView(parent)
   local lp = CreateFrame("Frame", nil, left)
   lp:SetPoint("TOPLEFT", 4, -32); lp:SetPoint("BOTTOMRIGHT", -4, 4)
   lp.bg = lp:CreateTexture(nil, "BACKGROUND")
-  lp.bg:SetAllPoints(); lp.bg:SetColorTexture(0.06, 0.04, 0.02, 0.95)
+  lp.bg:SetAllPoints(); lp.bg:SetColorTexture(0.09, 0.075, 0.05, 0.97)
   lp.title = lp:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   lp.title:SetPoint("TOPLEFT", 8, -6); lp.title:SetWidth(LEFT_W - 24); lp.title:SetJustifyH("LEFT")
   lp.sub = lp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -411,8 +416,8 @@ local function BuildGearView(parent)
   plate:SetPoint("BOTTOM", 0, 114)
   plate.bg = plate:CreateTexture(nil, "BACKGROUND")
   plate.bg:SetAllPoints()
-  plate.bg:SetColorTexture(0.20, 0.13, 0.06, 0.8)
-  Edge(plate, 0.8, 0.65, 0.1)
+  plate.bg:SetColorTexture(0.12, 0.10, 0.06, 0.85)
+  Edge(plate, EDGE[1], EDGE[2], EDGE[3])
   plate.text = plate:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   plate.text:SetPoint("CENTER", 0, 0)
   plate:SetFrameLevel((model:GetFrameLevel() or 1) + 5)
@@ -423,12 +428,12 @@ local function BuildGearView(parent)
   local right = CreateFrame("Frame", nil, g)
   right:SetPoint("TOPLEFT", left, "TOPRIGHT", 10, 0)
   right:SetPoint("BOTTOMRIGHT", -10, 46)
-  Panel(right, 0.55)
+  Panel(right)
   g.right = right
-  -- dunkles Band hinter Titel und Leiste, damit beides auf dem Bild gut lesbar ist
+  -- Band hinter Titel und Leiste
   local band = right:CreateTexture(nil, "BACKGROUND", nil, 2)
   band:SetPoint("TOPLEFT", 0, 0); band:SetPoint("TOPRIGHT", 0, 0); band:SetHeight(58)
-  band:SetColorTexture(0.08, 0.05, 0.02, 0.55)
+  band:SetColorTexture(0.24, 0.18, 0.08, 0.25)
   g.head = right:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   g.head:SetPoint("TOPLEFT", 10, -8)
   g.sub = right:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -444,7 +449,7 @@ local function BuildGearView(parent)
   g.fInst:SetScript("OnClick", function() ns.db.filter = "instances"; ns.UpdateWindow(false) end)
   -- Suchfeld
   local sb = CreateFrame("EditBox", "ArmoryForeverSearchBox", right, "InputBoxTemplate")
-  sb:SetSize(130, 20)
+  sb:SetSize(100, 20)
   sb:SetPoint("TOPRIGHT", -14, -34)
   sb:SetAutoFocus(false)
   sb:SetMaxLetters(40)
@@ -484,14 +489,15 @@ local function BuildGearView(parent)
   sb.SearchHint = SearchHint
   g.search = sb
 
-  -- Listen-Leiste: Stufe < > · Meine · 20 30 40 50 · Pre-Raid · Raid
+  -- Listen-Leiste: Stufe < > · Meine · 20 30 40 50 · Pre-Raid · Raid · Absolute BiS
   local bar = CreateFrame("Frame", nil, right)
   bar:SetPoint("TOPLEFT", 8, -32)
-  bar:SetSize(430, 22)
+  bar:SetSize(464, 22)
   local function Tip(b, de, en)
     b:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_TOP")
-      GameTooltip:SetText(L(de, en), 1, 1, 1, true)
+      -- SetText: nach der Farbe kommt die Deckkraft, erst danach der Umbruch (anders als bei AddLine)
+      GameTooltip:SetText(L(de, en), 1, 1, 1, 1, true)
       GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -516,18 +522,19 @@ local function BuildGearView(parent)
   bar.up = Button(bar, 22, ">"); bar.up:SetPoint("LEFT", bar.num, "RIGHT", 1, 0)
   bar.up:SetScript("OnClick", function() StepLvl(1) end)
   Tip(bar.up, "Eine Stufe mehr (Umschalt: 5)", "One level more (shift: 5)")
-  bar.mine = Button(bar, 54, ""); bar.mine:SetPoint("LEFT", bar.up, "RIGHT", 4, 0)
+  bar.mine = Button(bar, 50, ""); bar.mine:SetPoint("LEFT", bar.up, "RIGHT", 4, 0)
   bar.mine:SetScript("OnClick", function() SetList("lvl", nil, true) end)
   Tip(bar.mine, "Beste Teile bis zu deiner Stufe", "Best items up to your level")
   bar.lists = {}
   local prev = bar.mine
-  for _, t in ipairs({ { "lvl", 20, 32 }, { "lvl", 30, 32 }, { "lvl", 40, 32 }, { "lvl", 50, 32 }, { "pre", nil, 70 }, { "raid", nil, 50 } }) do
+  for _, t in ipairs({ { "lvl", 20, 30 }, { "lvl", 30, 30 }, { "lvl", 40, 30 }, { "lvl", 50, 30 }, { "pre", nil, 62 }, { "raid", nil, 44 }, { "abs", nil, 92 } }) do
     local b = Button(bar, t[3], t[2] and tostring(t[2]) or "")
     b:SetPoint("LEFT", prev, "RIGHT", (prev == bar.mine) and 8 or 2, 0)
     b.kind, b.lvl = t[1], t[2]
     b:SetScript("OnClick", function(self) SetList(self.kind, self.lvl) end)
     if t[2] then Tip(b, "Beste Teile bis Stufe " .. t[2], "Best items up to level " .. t[2])
-    elseif t[1] == "pre" then Tip(b, "Pre-Raid-BiS: das Beste aus Dungeons, Quests, Berufen und Ruf auf Stufe 60", "Pre-raid BiS: the best from dungeons, quests, crafting and reputation at level 60")
+    elseif t[1] == "pre" then Tip(b, "Pre-Raid-BiS: das Beste aus Dungeons, Quests, Berufen und Ruf auf Stufe 60, ohne Absolute BiS", "Pre-raid BiS: the best from dungeons, quests, crafting and reputation at level 60, without absolute BiS")
+    elseif t[1] == "abs" then Tip(b, "Absolute BiS: nur die besten Teile des Spiels für deine Skillung, egal woher", "Absolute BiS: only the best items in the game for your spec, from any source")
     else Tip(b, "Raid-BiS: das Beste aus Schlachtzügen", "Raid BiS: the best from raids") end
     bar.lists[#bar.lists + 1] = b
     prev = b
@@ -667,6 +674,14 @@ local function GetHead(g, i)
   return h
 end
 
+-- Kennzeichnung aus den BiS-Listen als Text (nil = keine)
+local function BisLabel(it)
+  if it.bis and not it.alt then
+    return "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t |cffffd100" .. L("Absolute BiS", "Absolute BiS") .. "|r"
+  elseif it.alt then return "|cffe8c878" .. L("Alternative", "Alternative") .. "|r"
+  elseif it.pre then return "|cff70b0ff" .. L("Pre-Raid-BiS", "Pre-raid BiS") .. "|r" end
+end
+
 -- Eine Zeile der Liste fuellen (Platz-Liste, Suche, Sets)
 local function FillRow(row, e, ri, eqRank, eqSlot)
   local wornBiS = false
@@ -682,9 +697,11 @@ local function FillRow(row, e, ri, eqRank, eqSlot)
   local srcTxt = "|c" .. kind[3] .. L(kind[1], kind[2]) .. "|r"
   if where and not src:find(it.i, 1, true) and not src:find(where, 1, true) then srcTxt = srcTxt .. " · " .. where end
   srcTxt = srcTxt .. " · |cfff2f2f2" .. src .. "|r"
+  local note = it.k == "craft" and ns.RecipeNote and ns.RecipeNote(it.id)
+  if note then srcTxt = srcTxt .. " · |cfff2f2f2" .. note .. "|r" end
   row.src:SetText(srcTxt)
   row.btn.extra = { L("Fundort: ", "Source: ") .. src }
-  row.btn.wish = { cls = ViewClass(), spec = ViewSpec(), inv = (e.search and ns.SLOT_INV[it.s] and ns.SLOT_INV[it.s][1]) or view.inv, en = it.en, de = it.de }
+  row.btn.wish = { cls = ViewClass(), spec = ViewSpec(), inv = (e.search and ns.SLOT_INV[it.s] and ns.SLOT_INV[it.s][1]) or (e.detail and e.detail.inv) or view.inv, en = it.en, de = it.de }
   row.btn.star:SetShown(ns.WishHas and ns.WishHas(it.id) or false)
   local rl = ns.RecipeLines and ns.RecipeLines(it.id)
   if rl then for _, line in ipairs(rl) do row.btn.extra[#row.btn.extra + 1] = line end end
@@ -723,20 +740,19 @@ local function FillRow(row, e, ri, eqRank, eqSlot)
   if state == "" and e.note then state = e.note end
   row.state:SetText(state)
   row.btn.check:SetShown((inv or bags > 0 or all > 0) and true or false)
-  local badge = ""
-  if it.bis and not it.alt then
-    badge = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t |cffffd100" .. L("Absolute BiS", "Absolute BiS") .. "|r"
-    if inv and OwnView() then wornBiS = true end
-  elseif it.alt then badge = "|cffe8c878" .. L("Alternative", "Alternative") .. "|r"
-  elseif it.pre then badge = "|cff70b0ff" .. L("Pre-Raid-BiS", "Pre-raid BiS") .. "|r"
-  elseif e.rank and e.rank > 0 then badge = "|cffd8cfb8#" .. e.rank .. "|r" end
+  if it.bis and not it.alt and inv and OwnView() then wornBiS = true end
+  local badge = BisLabel(it) or ""
+  if badge == "" and e.rank and e.rank > 0 then badge = "|cffd8cfb8#" .. e.rank .. "|r" end
   if e.search then badge = badge .. " |cffd8cfb8" .. ns.SlotName(it.s) .. "|r" end
   if it.fill then badge = badge .. " |cffd8cfb8" .. L("(ergänzt)", "(filled in)") .. "|r" end
   if e.badge then badge = e.badge end
   row.badge:SetText(badge)
-  -- jede Zeile hat ihr eigenes dunkles Band, damit die Schrift auf dem Bild lesbar bleibt
-  if it.bis and not it.alt then row.bg:SetColorTexture(0.30, 0.22, 0.02, 0.72)
-  else row.bg:SetColorTexture(0.08, 0.05, 0.02, (ri % 2 == 0) and 0.70 or 0.60) end
+  -- der Fundort steht in derselben Zeile: nur so breit, dass er nicht in die Kennzeichnung laeuft
+  local w = LIST_W - 44
+  row.src:SetWidth(math.max(60, math.min(w - 190, w - 62 - (row.badge:GetStringWidth() or 0))))
+  -- jede zweite Zeile etwas heller, BiS-Teile mit goldenem Schimmer
+  if it.bis and not it.alt then row.bg:SetColorTexture(1, 0.82, 0, 0.12)
+  else row.bg:SetColorTexture(1, 0.92, 0.75, (ri % 2 == 0) and 0.06 or 0.025) end
   return wornBiS
 end
 
@@ -790,6 +806,10 @@ function RenderSearch(g, q)
         if not name then pending = true; ns.RequestItem(it.id) end
         local hay = ((name or "") .. "\n" .. (it.n or "") .. "\n" .. (it.en or "") .. "\n" .. (it.de or "") .. "\n" ..
                      (it.i or "") .. "\n" .. (InstName(it.i) or "")):lower()
+        if it.k == "craft" and ns.RecipeSource then
+          local en, de = ns.RecipeSource(it.id)
+          if en then hay = hay .. "\n" .. (en .. "\n" .. de):lower() end
+        end
         if hay:find(q, 1, true) and n < 200 then
           n = n + 1
           bySlot[it.s] = bySlot[it.s] or {}
@@ -826,10 +846,10 @@ end
 -- Sets der gezeigten Klasse
 function RenderSets(g)
   local cls, spec = ViewClass(), ViewSpec()
-  g.head:SetText(L("Sets", "Sets") .. " – " .. "|c" .. ns.ClassColor(cls) .. ns.ClassName(cls) .. "|r")
-  g.sub:SetText(L("Alle Sets dieser Klasse mit ihren Set-Boni. Sets von den BiS-Listen zuerst. Haken = hast du. Grün = Bonus aktiv.",
-                  "Every set of this class with its set bonuses. Sets from the BiS lists first. Check = you have it. Green = bonus active."))
-  local sets, pending = ns.ClassSets(cls)
+  g.head:SetText(L("Sets", "Sets") .. " – " .. "|c" .. ns.ClassColor(cls) .. ns.ClassName(cls) .. "|r · " .. ns.SpecName(cls, spec))
+  g.sub:SetText(L("Alle Sets dieser Klasse mit ihren Set-Boni. BiS gilt für die gewählte Skillung, ihre Sets stehen oben. Haken = hast du. Grün = Bonus aktiv.",
+                  "Every set of this class with its set bonuses. BiS is for the chosen spec, its sets come first. Check = you have it. Green = bonus active."))
+  local sets, pending = ns.ClassSets(cls, spec)
   local y, ri, hi = -4, 0, 0
   local own = OwnView()
   for _, set in ipairs(sets) do
@@ -846,7 +866,7 @@ function RenderSets(g)
     end
     hi = hi + 1
     local prog = own and (" |cff7fa87f" .. have .. "/" .. set.total .. "|r" .. L(" gesammelt", " collected")) or (" |cffe2d9c4" .. set.total .. L(" Teile", " pieces") .. "|r")
-    y = y - PutHead(g, hi, "|cffffd100" .. set.name .. "|r" .. prog .. ((set.onList or 0) > 0 and ("  |cffe2d9c4· " .. set.onList .. L(" auf den BiS-Listen", " on the BiS lists") .. "|r") or ""), y)
+    y = y - PutHead(g, hi, "|cffffd100" .. set.name .. "|r" .. prog .. ((set.onList or 0) > 0 and ("  |cffe2d9c4· " .. set.onList .. L(" auf der BiS-Liste", " on the BiS list") .. "|r") or ""), y)
     for _, b in ipairs(set.bonuses) do
       hi = hi + 1
       local active = own and ((b.n == nil) or have >= b.n)
@@ -856,9 +876,6 @@ function RenderSets(g)
     table.sort(set.items, function(a, b) return (ns.SLOT_INV[a.it.s] and ns.SLOT_INV[a.it.s][1] or 99) < (ns.SLOT_INV[b.it.s] and ns.SLOT_INV[b.it.s][1] or 99) end)
     for _, e in ipairs(set.items) do
       local r = ns.RankIn(cls, spec, e.it.id)
-      if not r then
-        for sk in pairs(e.specs) do r = r or ns.RankIn(cls, sk, e.it.id) end
-      end
       local _, _, quality, ilvl = GetItemInfoF(e.it.id)
       ri = ri + 1
       local row = PlaceRow(g, ri, { it = e.it, q = quality or 3, ilvl = ilvl, rank = r or 0, search = true }, y)
@@ -1074,6 +1091,14 @@ end
 
 -- Pre-Raid-BiS (Dungeons, Quests, Berufe, Ruf ab Stufe X) und Raid-BiS (alle Schlachtzug-Teile, absolute BiS zuerst)
 local BIS_ORDER = { "HEAD", "NECK", "SHOULDER", "BACK", "CHEST", "WRIST", "HANDS", "WAIST", "LEGS", "FEET", "FINGER", "TRINKET", "MAINHAND", "TWOHAND", "OFFHAND", "RANGED", "RELIC" }
+-- Absolute BiS stehen in ihrer eigenen Liste (Alternativen zaehlen nicht dazu)
+local function IsAbsolute(it)
+  return (it.bis and not it.alt) and true or false
+end
+-- Liste Pre-Raid: nichts aus Schlachtzuegen und PvP, und keine absoluten BiS-Teile
+local function IsPreRaid(it)
+  return it.k ~= "raid" and it.k ~= "pvp" and not IsAbsolute(it)
+end
 local function ReqLevel(id)
   local r = ns.LV and ns.LV[id]
   if r and r[2] and r[2] > 0 then return r[2] end
@@ -1102,7 +1127,7 @@ function RenderBisTab(g, raid)
         local grp = (it.s == "TWOHAND") and "MAINHAND" or it.s
         rank[grp] = (rank[grp] or 0) + 1
         local ok
-        if raid then ok = it.k == "raid" else ok = it.k ~= "raid" and it.k ~= "pvp" end
+        if raid then ok = it.k == "raid" else ok = IsPreRaid(it) end
         if ok then
           local name, _, quality, ilvl = GetItemInfoF(it.id)
           if not name then pending = true; ns.RequestItem(it.id) end
@@ -1164,13 +1189,13 @@ function RenderBisTab(g, raid)
 end
 
 ------------------------------------------------------------
--- Ausruestung: Listen (Stufe 1-60, Pre-Raid, Raid)
+-- Ausruestung: Listen (Stufe 1-60, Pre-Raid, Raid, Absolute BiS)
 --  Aufbau: Platz waehlen -> die besten 8 Teile der Liste -> eigene Seite pro Teil
 ------------------------------------------------------------
 function ns.GearList()
   local f = ns.LevelFilter()
   local kind = f.glist or "lvl"
-  if kind ~= "lvl" and kind ~= "pre" and kind ~= "raid" then kind = "lvl" end
+  if kind ~= "lvl" and kind ~= "pre" and kind ~= "raid" and kind ~= "abs" then kind = "lvl" end
   local own = f.glvl == nil
   local lvl = f.glvl or UnitLevel("player") or 60
   if kind ~= "lvl" then lvl = 60 end
@@ -1179,6 +1204,7 @@ end
 local function ListName(kind, lvl, own)
   if kind == "pre" then return L("Pre-Raid-BiS", "Pre-raid BiS") end
   if kind == "raid" then return L("Raid-BiS", "Raid BiS") end
+  if kind == "abs" then return "Absolute BiS" end
   return L("Stufe ", "Level ") .. lvl .. (own and L(" (deine)", " (yours)") or "")
 end
 local function SlotTitle(inv)
@@ -1197,7 +1223,8 @@ local function BuildPicks(cls, spec, kind, lvl)
         local name, _, quality, ilvl = GetItemInfoF(m.id)
         if not name then pending = true; ns.RequestItem(m.id) end
         local nm = name or (ns.IS_DE and r[10] ~= "" and r[10]) or (r[9] ~= "" and r[9]) or ("#" .. m.id)
-        arr[#arr + 1] = { it = { id = m.id, n = nm, k = r[3], en = r[4], de = r[5], i = (r[7] ~= "" and r[7]) or nil, s = m.key, lv = true },
+        local bis, pre, alt = ns.BisMarks(cls, spec, m.id, m.key)
+        arr[#arr + 1] = { it = { id = m.id, n = nm, k = r[3], en = r[4], de = r[5], i = (r[7] ~= "" and r[7]) or nil, s = m.key, lv = true, bis = bis, pre = pre, alt = alt },
           q = quality or r[1], ilvl = ilvl, score = m.score, req = m.req, ord = #arr + 1, prio = 0 }
       end
       picks[key] = arr
@@ -1205,16 +1232,16 @@ local function BuildPicks(cls, spec, kind, lvl)
     return picks, pending
   end
   local list = ns.BIS[cls] and ns.BIS[cls][spec]
-  local raid = kind == "raid"
+  local raid, abs = kind == "raid", kind == "abs"
   local minL = ns.LevelFilter().pre or 55
   local cnt = {}
   if list then
     for _, it in ipairs(list.items) do
       if ns.FactionOK(it.f) then
         local ok
-        if raid then ok = it.k == "raid" else ok = it.k ~= "raid" and it.k ~= "pvp" end
+        if abs then ok = IsAbsolute(it) elseif raid then ok = it.k == "raid" else ok = IsPreRaid(it) end
         local req = ReqLevel(it.id)
-        if ok and not raid and req and req > 0 and req < minL then ok = false end
+        if ok and kind == "pre" and req and req > 0 and req < minL then ok = false end
         if ok then
           local name, link, quality, ilvl = GetItemInfoF(it.id)
           if not name then pending = true; ns.RequestItem(it.id) end
@@ -1263,8 +1290,8 @@ local function Points(e)
   return e.score and (math.floor(e.score + 0.5) .. L(" Punkte", " points")) or L("lädt …", "loading …")
 end
 local function Badge(e, i, kind, extra)
-  local star = (e.it.bis and not e.it.alt) and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t " or ""
-  return star .. "|cffd8cfb8" .. (extra and (extra .. " · ") or "") .. "#" .. i .. " · |r|cffffd100" .. Points(e) .. "|r" ..
+  -- BiS-Teile tragen ihre Kennzeichnung als Text, alle anderen ihren Platz in der Liste
+  return "|cffd8cfb8" .. (extra and (extra .. " · ") or "") .. "|r" .. (BisLabel(e.it) or ("|cffd8cfb8#" .. i .. "|r")) .. "|cffd8cfb8 · |r|cffffd100" .. Points(e) .. "|r" ..
     ((kind == "lvl" and e.req) and ("|cffd8cfb8 · " .. L("Stufe ", "lvl ") .. e.req .. "|r") or "")
 end
 
@@ -1377,8 +1404,9 @@ end
 
 -- Beste Dungeons (oder Schlachtzuege): wo du in dieser Liste die meisten Upgrades bekommst
 local function RenderDungeons(g, picks, kind, lvl, own, cls, spec, loading)
-  local want = (kind == "raid") and "raid" or "dungeon"
-  g.head:SetText((kind == "raid" and L("Beste Schlachtzüge", "Best raids") or L("Beste Dungeons", "Best dungeons")) .. " – " .. ListName(kind, lvl, own))
+  -- Absolute BiS kommen aus Dungeons und Schlachtzuegen
+  local want = { raid = kind == "raid" or kind == "abs", dungeon = kind ~= "raid" }
+  g.head:SetText((kind == "raid" and L("Beste Schlachtzüge", "Best raids") or kind == "abs" and L("Beste Instanzen", "Best instances") or L("Beste Dungeons", "Best dungeons")) .. " – " .. ListName(kind, lvl, own))
   local eqKnown = OwnView() or InspView()
   local function EqScore(key)
     local invs = (key == "TWOHAND" or key == "MAINHAND") and { 16 } or (ns.SLOT_INV[key] or {})
@@ -1395,7 +1423,7 @@ local function RenderDungeons(g, picks, kind, lvl, own, cls, spec, loading)
     local eq = eqKnown and EqScore(key) or nil
     local grp = (key == "TWOHAND") and "MAINHAND" or key
     for _, e in ipairs(arr) do
-      if e.it.k == want and e.it.i and e.score then
+      if want[e.it.k] and e.it.i and e.score then
         local gain
         if eq == nil then gain = 0.0001
         elseif eq <= 0 then gain = 1
@@ -1433,7 +1461,7 @@ local function RenderDungeons(g, picks, kind, lvl, own, cls, spec, loading)
       local e = Copy(v.e)
       local inv = (ns.SLOT_INV[v.key] and ns.SLOT_INV[v.key][1]) or 16
       e.note = DiffNote(e, inv, cls, spec, lvl)
-      e.badge = Badge(e, 1, kind, SlotTitle(inv)):gsub("#1 · ", "")
+      e.badge = Badge(e, 1, kind, SlotTitle(inv)):gsub("|cffd8cfb8#1|r|cffd8cfb8 · |r", "")
       e.detail = { e = e, inv = inv, n = 1, i = 1, kind = kind, lvl = lvl, own = own, fromDung = true }
       ri = ri + 1
       PlaceRow(g, ri, e, y)
@@ -1514,6 +1542,42 @@ local function RenderOverview(g, picks, kind, lvl, own, cls, spec, loading)
   FinishList(g, ri, hi, y)
 end
 
+-- Absolute BiS: alle Teile aller Plaetze auf einmal, egal welcher Platz links gewaehlt ist
+local function RenderAbsolute(g, picks, kind, lvl, own, cls, spec, loading)
+  g.head:SetText(ListName(kind, lvl, own) .. " – " .. ns.ClassSpecText(cls, spec))
+  local y, ri, hi = -4, 0, 0
+  hi = hi + 1
+  y = y - PutHead(g, hi, "|cffeee6d2" .. L("Alle absoluten BiS-Teile für diese Skillung, nach Platz geordnet. % = Unterschied zu deinem Teil. Klick auf ein Teil: wo und wie du es bekommst.",
+    "Every absolute BiS item for this spec, sorted by slot. % = difference to yours. Click an item: where and how to get it.") .. "|r", y, true)
+  local missing = {}
+  for _, s in ipairs(SLOTS) do
+    if s.inv ~= 12 and s.inv ~= 14 then
+      local arr = SlotPicks(picks, s, kind)
+      local pair = s.keys[1] == "FINGER" or s.keys[1] == "TRINKET"
+      for i, e0 in ipairs(arr) do
+        local e = Copy(e0)
+        local inv = (pair and i == 2) and s.inv + 1 or s.inv
+        e.rank = i
+        e.note = DiffNote(e, inv, cls, spec, lvl)
+        e.badge = Badge(e, i, kind, SlotTitle(inv))
+        e.detail = { e = e, inv = inv, n = #arr, i = i, kind = kind, lvl = lvl, own = own, fromAbs = true }
+        ri = ri + 1
+        PlaceRow(g, ri, e, y)
+        y = y - 48
+      end
+      -- Schildhand und Distanz bleiben je nach Klasse und Waffe zu Recht leer
+      if #arr == 0 and s.inv ~= 17 and s.inv ~= 18 then missing[#missing + 1] = SlotTitle(s.inv) end
+    end
+  end
+  if #missing > 0 then
+    hi = hi + 1
+    y = y - PutHead(g, hi, "|cffe2d9c4" .. (loading and ri == 0 and L("Teile werden geladen …", "Loading items …") or
+      (L("Noch kein Absolute BiS eingetragen: ", "No absolute BiS listed yet: ") .. table.concat(missing, ", ") ..
+      L(". Schau dafür in die Listen Pre-Raid und Raid.", ". Check the pre-raid and raid lists for these."))) .. "|r", y - 6, true) - 6
+  end
+  FinishList(g, ri, hi, y)
+end
+
 local function DetailButton(g, key, w)
   if not g.dbtn[key] then g.dbtn[key] = Button(g.child, w, "") end
   return g.dbtn[key]
@@ -1527,7 +1591,7 @@ local function RenderDetail(g, d, cls, spec)
   g.head:SetText("|c" .. QualityHex(e.q) .. name .. "|r")
   local y, ri, hi = -4, 0, 0
   local back = DetailButton(g, "dBack", 250)
-  back:SetText("< " .. (d.fromAll and L("Alle Plätze", "All slots") or (d.fromDung and L("Beste Dungeons", "Best dungeons")) or (SlotTitle(d.inv) .. " · " .. d.n .. L(" Teile", " items"))))
+  back:SetText("< " .. (d.fromAbs and "Absolute BiS" or d.fromAll and L("Alle Plätze", "All slots") or (d.fromDung and L("Beste Dungeons", "Best dungeons")) or (SlotTitle(d.inv) .. " · " .. d.n .. L(" Teile", " items"))))
   back:SetScript("OnClick", function()
     view.detail = nil
     if d.fromAll then view.tab = "plan" elseif d.fromDung then view.tab = "dungeons" end
@@ -1562,7 +1626,8 @@ local function RenderDetail(g, d, cls, spec)
   if e.score then good[#good + 1] = L("Wertung für ", "Score for ") .. ns.ClassSpecText(cls, spec) .. ": " .. math.floor(e.score + 0.5) end
   local note = DiffNote(e, d.inv, cls, spec, d.lvl)
   if note then good[#good + 1] = L("Vergleich: ", "Compared: ") .. note end
-  if it.bis and not it.alt then good[#good + 1] = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t |cffffd100" .. L("Absolute BiS für diese Skillung", "Absolute BiS for this spec") .. "|r" end
+  if it.bis and not it.alt then good[#good + 1] = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t |cffffd100" .. L("Absolute BiS für diese Skillung", "Absolute BiS for this spec") .. "|r"
+  elseif it.pre and not it.alt then good[#good + 1] = "|cff70b0ff" .. L("Pre-Raid-BiS für diese Skillung", "Pre-raid BiS for this spec") .. "|r" end
   for _, l in ipairs(good) do
     hi = hi + 1
     y = y - PutHead(g, hi, "|cfff4eedc" .. l .. "|r", y, true)
@@ -1651,7 +1716,7 @@ end
 local function PanePut(lp, i, y, h, a, b, c, d, e, tip)
   local r = PaneRow(lp, i)
   r:SetHeight(h)
-  r.bg:SetColorTexture(0.08, 0.05, 0.02, (i % 2 == 0) and 0.55 or 0.3)
+  r.bg:SetColorTexture(1, 0.92, 0.75, (i % 2 == 0) and 0.06 or 0.025)
   r.a:SetText(a or ""); r.b:SetText(b or ""); r.c:SetText(c or ""); r.d:SetText(d or ""); r.e:SetText(e or "")
   r.b:ClearAllPoints(); r.b:SetWidth(LEFT_W - 44 - 160); r.b:SetJustifyH("LEFT")
   if c then r.b:SetPoint("TOPLEFT", 70, -3) else r.b:SetPoint("LEFT", 70, 0) end
@@ -1859,7 +1924,8 @@ local function UpdateGearView(g)
     end
     b.itemID = id
     b.star:SetShown(isBiS)
-    b.sel:SetShown(s.inv == view.inv)
+    -- Absolute BiS zeigt alle Plaetze, dort ist keiner ausgewaehlt
+    b.sel:SetShown(s.inv == view.inv and not (view.tab == "gear" and ns.GearList() == "abs"))
   end
   g.spec:SetText(ns.ClassSpecText(cls, spec))
   do
@@ -1901,7 +1967,7 @@ local function UpdateGearView(g)
   bar.mine:SetText(L("Meine", "Mine"))
   if kind == "lvl" and own then bar.mine:LockHighlight() else bar.mine:UnlockHighlight() end
   for _, b in ipairs(bar.lists) do
-    if b.kind == "pre" then b:SetText(L("Pre-Raid", "Pre-raid")) elseif b.kind == "raid" then b:SetText("Raid") end
+    if b.kind == "pre" then b:SetText(L("Pre-Raid", "Pre-raid")) elseif b.kind == "raid" then b:SetText("Raid") elseif b.kind == "abs" then b:SetText("Absolute BiS") end
     if b.kind == kind and (kind ~= "lvl" or (not own and b.lvl == lvl)) then b:LockHighlight() else b:UnlockHighlight() end
   end
   g.plate:SetShown(gearish)
@@ -1945,7 +2011,8 @@ local function UpdateGearView(g)
     ns.ReportError(L("Teil-Seite", "item page"), err)
     view.detail = nil
   end
-  local ok, err = pcall(RenderSlotTop, g, slot, picks, kind, lvl, own, cls, spec, pending)
+  local render = (kind == "abs") and function(gg, _, ...) return RenderAbsolute(gg, ...) end or RenderSlotTop
+  local ok, err = pcall(render, g, slot, picks, kind, lvl, own, cls, spec, pending)
   if not ok then ns.ReportError(L("Liste", "list"), err) end
   return pending
 end
@@ -1980,7 +2047,7 @@ local function BuildBagView(parent)
   local v = CreateFrame("Frame", nil, parent)
   v:SetPoint("TOPLEFT", 10, -84)
   v:SetPoint("BOTTOMRIGHT", -10, 46)
-  Panel(v, 0.55)
+  Panel(v)
   v.head = v:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   v.head:SetPoint("TOPLEFT", 10, -8)
   v.sub = v:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -2042,7 +2109,7 @@ local function UpdateBagView(v)
     local c = ns.V_COLOR[e.ev.v] or ns.V_COLOR.side
     row.verdict:SetText(e.ev.text)
     row.verdict:SetTextColor(c[1], c[2], c[3])
-    row.bg:SetColorTexture(0.08, 0.05, 0.02, (i % 2 == 0) and 0.70 or 0.60)
+    row.bg:SetColorTexture(1, 0.92, 0.75, (i % 2 == 0) and 0.06 or 0.025)
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", 2, y)
     row:Show()
@@ -2114,7 +2181,7 @@ local function BuildRecipeView(parent)
   local v = CreateFrame("Frame", nil, parent)
   v:SetPoint("TOPLEFT", 10, -84)
   v:SetPoint("BOTTOMRIGHT", -10, 46)
-  Panel(v, 0.55)
+  Panel(v)
   v.head = v:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   v.head:SetPoint("TOPLEFT", 10, -8)
   v.sub = v:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -2369,7 +2436,7 @@ local function UpdateRecipeView(v)
     if r[14] == 1 then
       row.btn.extra[#row.btn.extra + 1] = L("Skill zum Erlernen geschätzt", "Skill to learn is an estimate")
     end
-    row.bg:SetColorTexture(0.08, 0.05, 0.02, (i % 2 == 0) and 0.70 or 0.60)
+    row.bg:SetColorTexture(1, 0.92, 0.75, (i % 2 == 0) and 0.06 or 0.025)
     row:ClearAllPoints(); row:SetPoint("TOPLEFT", 2, y); row:Show()
     y = y - 48
   end
@@ -2406,24 +2473,14 @@ local function BuildWindow()
     win:SetPoint("CENTER", UIParent, "CENTER", 0, 30)
   end
   tinsert(UISpecialFrames, "ArmoryForeverFrame")
+  -- dunkler Hintergrund, das Spiel scheint leicht durch
   local bg = win:CreateTexture(nil, "BACKGROUND", nil, -4)
   bg:SetAllPoints()
-  bg:SetColorTexture(0.84, 0.77, 0.63, 1)
-  -- Hintergrund aus der Addon Schmiede (heller Sandstein mit Wappen)
-  local art = win:CreateTexture(nil, "BACKGROUND", nil, -3)
-  art:SetAllPoints()
-  art:SetTexture("Interface\\AddOns\\ArmoryForever\\Background")
-  win.art = art
-  -- leichter Nebel zwischen Bild und Fenster-Inhalt
-  local fog = win:CreateTexture(nil, "BACKGROUND", nil, -2)
-  fog:SetAllPoints()
-  fog:SetTexture("Interface\\AddOns\\ArmoryForever\\Fog")
-  fog:SetAlpha(0.42)
-  win.fog = fog
+  bg:SetColorTexture(0.06, 0.05, 0.035, 0.92)
   local top = win:CreateTexture(nil, "BACKGROUND", nil, 0)
-  top:SetPoint("TOPLEFT", 4, -4); top:SetPoint("TOPRIGHT", -4, -4); top:SetHeight(72)
-  top:SetColorTexture(0.10, 0.06, 0.03, 0.45)
-  Edge(win, 0.8, 0.65, 0.1)
+  top:SetPoint("TOPLEFT", 1, -1); top:SetPoint("TOPRIGHT", -1, -1); top:SetHeight(75)
+  top:SetColorTexture(0.24, 0.18, 0.08, 0.40)
+  Edge(win, EDGE[1], EDGE[2], EDGE[3])
 
   local logo = win:CreateTexture(nil, "ARTWORK")
   logo:SetSize(40, 40)
@@ -2558,7 +2615,7 @@ function ns.UpdateWindow(keepScroll)
     win.gear.overview:SetText(L("Alle Plätze", "All slots"))
     if view.tab == "plan" then win.gear.overview:LockHighlight() else win.gear.overview:UnlockHighlight() end
     local kindNow = ns.GearList()
-    win.gear.dung:SetText(kindNow == "raid" and L("Beste Raids", "Best raids") or L("Beste Dungeons", "Best dungeons"))
+    win.gear.dung:SetText(kindNow == "raid" and L("Beste Raids", "Best raids") or kindNow == "abs" and L("Beste Instanzen", "Best instances") or L("Beste Dungeons", "Best dungeons"))
     if view.tab == "dungeons" then win.gear.dung:LockHighlight() else win.gear.dung:UnlockHighlight() end
   end
   win.optBtn:SetText(L("Einstellungen", "Settings"))
@@ -2881,7 +2938,7 @@ SlashCmdList.ARMORYFOREVER = function(msg)
     ns.Print(L("/armory sets  – Set-Übersicht deiner Klasse · /armory suche <Text>  – Teile suchen (Name, Boss, Instanz)", "/armory sets  – set overview for your class · /armory search <text>  – find items (name, boss, instance)"))
     ns.Print(L("/armory leveln  – Ausrüstung: alle Plätze, bestes Teil für deine Stufe · /armory rezepte  – alle Rezepte nach Beruf", "/armory leveling  – gear: all slots, best item for your level · /armory recipes  – every recipe by profession"))
     ns.Print(L("/armory dungeons  – beste Dungeons für deine Liste (bei Raid: beste Schlachtzüge)", "/armory dungeons  – best dungeons for your list (with raid: best raids)"))
-    ns.Print(L("/armory preraid  – Ausrüstung mit der Liste Pre-Raid · /armory raid  – Ausrüstung mit der Liste Raid", "/armory preraid  – gear with the pre-raid list · /armory raid  – gear with the raid list"))
+    ns.Print(L("/armory preraid  – Ausrüstung mit der Liste Pre-Raid · /armory raid  – Ausrüstung mit der Liste Raid · /armory absolut  – nur Absolute BiS", "/armory preraid  – gear with the pre-raid list · /armory raid  – gear with the raid list · /armory absolute  – absolute BiS only"))
     ns.Print(L("Ausrüstung: Platz anklicken = BiS-Liste und alle weiteren Teile im Stufenbereich oben · Knopf „Alle Plätze“ = Übersicht für eine Stufe", "Gear: click a slot = BiS list and every other item in the level range above · \"All slots\" button = overview for a level"))
     ns.Print(L("Alt-Klick auf ein Teil im Fenster setzt eine Kartennadel zum Fundort.", "Alt-click an item in the window to set a map pin to its source."))
     ns.Print(L("/armory twinks  – deine Charaktere; /armory twink <Name> blendet einen aus oder ein", "/armory alts  – your characters; /armory alt <name> hides or shows one"))
@@ -2934,6 +2991,9 @@ SlashCmdList.ARMORYFOREVER = function(msg)
     ns.Toggle("gear")
   elseif cmd == "raid" or cmd == "raidbis" or cmd == "raid-bis" then
     ns.LevelFilter().glist = "raid"; if ns.view then ns.view.detail = nil end
+    ns.Toggle("gear")
+  elseif cmd == "absolut" or cmd == "absolute" or cmd == "absolutebis" then
+    ns.LevelFilter().glist = "abs"; if ns.view then ns.view.detail = nil end
     ns.Toggle("gear")
   elseif cmd == "sets" or cmd == "set" then
     ns.Toggle("sets")

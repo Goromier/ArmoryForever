@@ -1,5 +1,20 @@
 # ArmoryForever – Änderungen
 
+## 1.1.1 (25.12.2026)
+- Neues Aussehen: dunkles, leicht durchsichtiges Fenster mit schmalen goldenen Kanten. Das Hintergrundbild und der Nebel sind weg, das Addon ist dadurch rund 2 MB kleiner.
+- „Absolute BiS“ und „Pre-Raid-BiS“ stehen wieder als Text direkt am Teil, in allen Listen im Reiter „Ausrüstung“: Stufe, Pre-Raid, Raid, „Alle Plätze“ und „Beste Dungeons“. Der Text ersetzt dort die Platznummer, die Punkte bleiben. Alle anderen Teile zeigen weiter #1, #2 usw.
+- Neue Liste „Absolute BiS“ neben „Raid“: zeigt für jede Skillung alle absoluten BiS-Teile aller Plätze auf einmal und nur diese, egal ob aus Schlachtzug, Dungeon, Beruf, Ruf, Quest oder PvP. Befehl: /armory absolut.
+- Die Liste „Pre-Raid“ zeigt keine absoluten BiS-Teile mehr.
+- Absolute BiS neu und vollständig: Alle 27 Skillungen haben an jedem Platz ein Teil und stehen auf dem Stand der BiS-Listen für WoW Forever auf Wowhead vom 27.12.2026 (Druide Wilder Kampf: Icy Veins). 49 Teile kamen dazu, 112 veraltete Empfehlungen in 17 Skillungen wurden ersetzt. Zwei Heiler-Stäbe zählen jetzt als Zweihandwaffe.
+- Lange Fundorte laufen nicht mehr in die Kennzeichnung rechts. Der ganze Fundort steht wie bisher im Tooltip.
+- Behoben: Lua-Fehler und fehlender Hilfetext, wenn man über die Knöpfe der Listen-Leiste fährt (Stufe, „Meine“, 20 bis 50, Pre-Raid, Raid).
+- Behoben: Im Reiter „Sets“ gelten „Absolute BiS“, „Pre-Raid-BiS“ und die Platznummer jetzt nur für die gewählte Skillung. Vorher zeigten manche Sets die Kennzeichnung einer anderen Skillung. Sets mit BiS-Teilen deiner Skillung stehen oben.
+- Mehr und genauere Fundorte, nur mit Quellen für WoW Forever: Bei den Tier-1-Sets steht jetzt an jedem Teil der Boss mit der Marke. Erstklassige PvP-Teile nennen den Händler statt nur „PvP“. Fünf Raid-Teile und der Umhang „Unbeugsamer Schleier des Reiters“ haben jetzt einen Fundort.
+- Reiter „Sets“: 72 Teile aus den T0.5-Sets entfernt, die es in WoW Forever nach heutigem Stand nicht gibt. Alle neun Sets bleiben sichtbar.
+- Behoben: Rund 670 hergestellte Teile (z. B. der Löwenherzhelm) standen als Dungeon-Drop, Händler- oder PvP-Teil da. Gemeint war der Fundort des Rezepts. Jetzt steht dort der Beruf.
+- Bei allen hergestellten Teilen steht der Fundort des Rezepts direkt in der Zeile, z. B. „Schmiedekunst · Rezept: Drop in Düsterbruch“, und mit Beruf und Skill im Tooltip. Die Suche findet Teile auch über den Fundort des Rezepts.
+- Ist der Fundort eines Teils nicht bekannt, steht dort jetzt „Fundort noch unbekannt“ statt „Unbekannt source“ oder „Set-Teil“.
+
 ## 1.1.0 (21.12.2026)
 - Neues Aussehen: die Werkstatt der Addon Schmiede als Hintergrund mit einem leichten Nebel davor, statt dunklem Fenster.
 - Reiter „Ausrüstung“ neu aufgebaut: Oben wählst du die Liste – Stufe mit < und > (Start: deine Stufe), „Meine“, 20, 30, 40, 50, Pre-Raid und Raid. Klick auf einen Platz zeigt rechts die besten 8 Teile dieser Liste für deine Skillung, mit Prozent besser oder schwächer als dein angelegtes Teil.

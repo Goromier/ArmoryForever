@@ -9,13 +9,13 @@
 **ArmoryForever** zeigt dir, was du tragen solltest, wo du es bekommst, wie du es verzauberst und was du mit den Sachen in deinen Taschen machst, für **alle 9 Klassen und alle 27 Skillungen**, von Stufe 1 bis zu den Schlachtzügen.
 
 **Ausrüstung: die besten Teile für deine Liste**
-- Oben wählst du die Liste: deine **Stufe** mit < und >, **„Meine“**, **20 · 30 · 40 · 50**, **Pre-Raid** oder **Raid**
+- Oben wählst du die Liste: deine **Stufe** mit < und >, **„Meine“**, **20 · 30 · 40 · 50**, **Pre-Raid**, **Raid** oder **Absolute BiS**
 - Klick auf einen Platz deines Charakters zeigt die **besten 8 Teile** dafür, sortiert nach **Punkten für deine Skillung**, mit **Prozent besser oder schwächer** als dein Teil
 - Klick auf ein Teil öffnet **seine eigene Seite**: wie du es bekommst (Art, Fundort, Ort, Stufe, Rezept), wie gut es ist, **Kartennadel** und **Anprobieren**, mit „Zurück“ zur Liste
 - **Ringe an den Plätzen:** grün = du trägst schon das Beste der Liste, gold = Upgrade möglich
 - **Alle Plätze:** das beste Teil jedes Platzes auf einen Blick, dazu die beste Verzauberung je Platz
 - **Beste Dungeons:** welche Dungeons dir in der gewählten Liste die meisten Upgrades bringen, mit allen besseren Teilen und Prozent. Bei der Liste Raid: die besten Schlachtzüge
-- Absolute BiS behält ihren ★, nur Gegenstände, die es in WoW Forever wirklich gibt, nur die beste Rüstungsart deiner Klasse
+- „Absolute BiS“ (★) und „Pre-Raid-BiS“ stehen als Text am Teil, nur Gegenstände, die es in WoW Forever wirklich gibt, nur die beste Rüstungsart deiner Klasse
 
 **Dein Charakter**
 - 3D-Modell mit Name, Stufe und Fraktion und drei Reitern:
@@ -47,11 +47,11 @@
 - **Inspizieren:** die Ausrüstung eines anderen Spielers mit seiner BiS-Liste vergleichen
 - **Suche** nach Name, Boss, Instanz oder Ort; **Kartennadeln** mit Alt-Klick (mit TomTom als Pfeil)
 - Skillung wird automatisch erkannt, **Deutsch und Englisch**, Einstellungen unter Esc > Optionen > AddOns, **Minimap-Knopf**, Tastenbelegung
-- Neues Aussehen: die Werkstatt der Addon Schmiede als Hintergrund
+- Dunkles, leicht durchsichtiges Fenster mit schmalen goldenen Kanten
 
 **Befehle**
 `/armory` (auch `/bis`) – Fenster öffnen
-`/armory leveln` – alle Plätze für deine Stufe · `/armory preraid` · `/armory raid` · `/armory dungeons`
+`/armory leveln` – alle Plätze für deine Stufe · `/armory preraid` · `/armory raid` · `/armory absolut` · `/armory dungeons`
 `/armory sets` · `/armory rezepte` · `/armory taschen` · `/armory wunsch` · `/armory inspizieren` · `/armory twinks`
 `/armory suche <Text>` · `/armory skillung <Name>` (oder `auto`) · `/armory optionen` · `/armory minimap` · `/armory reset`
 
@@ -72,13 +72,13 @@ Hilfe, Bugs & Ideen: [Discord](https://discord.gg/uEaAeNwx8R)
 **ArmoryForever** shows you what to wear, where to get it, how to enchant it and what to do with the items in your bags, for **all 9 classes and all 27 specs**, from level 1 to raids.
 
 **Gear: the best items for your list**
-- Pick a list at the top: your **level** with < and >, **"Mine"**, **20 · 30 · 40 · 50**, **Pre-raid** or **Raid**
+- Pick a list at the top: your **level** with < and >, **"Mine"**, **20 · 30 · 40 · 50**, **Pre-raid**, **Raid** or **Absolute BiS**
 - Click a slot on your character and see the **best 8 items** for it, sorted by **points for your spec**, with **percent better or weaker** than what you wear
 - Click an item to open **its own page**: how to get it (type, source, place, level, recipe), how good it is, **map pin** and **try-on**, with "Back" to the list
 - **Rings on the slots:** green = you already wear the best of the list, gold = upgrade available
 - **All slots:** the best item for every slot of the list at a glance, plus the best enchant per slot
 - **Best dungeons:** which dungeons give you the most upgrades in the chosen list, with every better item and percent. With the raid list: the best raids
-- Absolute BiS keeps its ★, only items that really exist in WoW Forever, only the best armor type for your class
+- "Absolute BiS" (★) and "Pre-raid BiS" are written on the item, only items that really exist in WoW Forever, only the best armor type for your class
 
 **Your character**
 - 3D model with name, level and faction, and three tabs:
@@ -110,11 +110,11 @@ Hilfe, Bugs & Ideen: [Discord](https://discord.gg/uEaAeNwx8R)
 - **Inspect:** compare another player's gear with their BiS list
 - **Search** by name, boss, instance or place; **map pins** with Alt-click (TomTom arrow if installed)
 - Spec detected automatically, **German and English**, settings under Esc > Options > AddOns, **minimap button**, key binding
-- New look: the Addon Schmiede workshop as background
+- Dark, slightly transparent window with thin golden edges
 
 **Commands**
 `/armory` (also `/bis`) – open the window
-`/armory leveling` – all slots for your level · `/armory preraid` · `/armory raid` · `/armory dungeons`
+`/armory leveling` – all slots for your level · `/armory preraid` · `/armory raid` · `/armory absolute` · `/armory dungeons`
 `/armory sets` · `/armory recipes` · `/armory bags` · `/armory wish` · `/armory inspect` · `/armory alts`
 `/armory search <text>` · `/armory spec <name>` (or `auto`) · `/armory options` · `/armory minimap` · `/armory reset`
 
