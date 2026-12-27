@@ -696,6 +696,8 @@ local function FillRow(row, e, ri, eqRank, eqSlot)
   local srcTxt = "|c" .. kind[3] .. L(kind[1], kind[2]) .. "|r"
   if where and not src:find(it.i, 1, true) and not src:find(where, 1, true) then srcTxt = srcTxt .. " · " .. where end
   srcTxt = srcTxt .. " · |cfff2f2f2" .. src .. "|r"
+  local note = it.k == "craft" and ns.RecipeNote and ns.RecipeNote(it.id)
+  if note then srcTxt = srcTxt .. " · |cfff2f2f2" .. note .. "|r" end
   row.src:SetText(srcTxt)
   row.btn.extra = { L("Fundort: ", "Source: ") .. src }
   row.btn.wish = { cls = ViewClass(), spec = ViewSpec(), inv = (e.search and ns.SLOT_INV[it.s] and ns.SLOT_INV[it.s][1]) or view.inv, en = it.en, de = it.de }
@@ -803,6 +805,10 @@ function RenderSearch(g, q)
         if not name then pending = true; ns.RequestItem(it.id) end
         local hay = ((name or "") .. "\n" .. (it.n or "") .. "\n" .. (it.en or "") .. "\n" .. (it.de or "") .. "\n" ..
                      (it.i or "") .. "\n" .. (InstName(it.i) or "")):lower()
+        if it.k == "craft" and ns.RecipeSource then
+          local en, de = ns.RecipeSource(it.id)
+          if en then hay = hay .. "\n" .. (en .. "\n" .. de):lower() end
+        end
         if hay:find(q, 1, true) and n < 200 then
           n = n + 1
           bySlot[it.s] = bySlot[it.s] or {}

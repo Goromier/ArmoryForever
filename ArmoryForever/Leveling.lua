@@ -204,6 +204,10 @@ function ns.LevelQuery(cls, spec, keys, query, limit)
                         Lower(ns.InstName and ns.InstName(r[7]) or "")
             if not nm then nm, link, q = GII(id) end
             if nm then hay = hay .. "\n" .. nm:lower() end
+            if r[3] == "craft" and ns.RecipeSource then
+              local en, de = ns.RecipeSource(id)
+              if en then hay = hay .. "\n" .. Lower(en) .. "\n" .. Lower(de) end
+            end
             if hay:find(query, 1, true) then
               out[#out + 1] = { id = id, score = 0, req = req, row = r, key = info.key, q = q or r[1], free = true }
             end

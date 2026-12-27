@@ -550,9 +550,33 @@ local ICON_STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
 -- Rezept-Infos fuer herstellbare Teile (Recipes.lua)
 local PROF_DE = { Leatherworking = "Lederverarbeitung", Tailoring = "Schneiderei", Blacksmithing = "Schmiedekunst",
   Enchanting = "Verzauberkunst", Engineering = "Ingenieurskunst", Alchemy = "Alchemie", Jewelcrafting = "Juwelierskunst" }
+-- Fundort des Rezepts (EN, DE): erst Recipes.lua, dann Boss/Instanz aus Leveling_Data, dann Crafting_Data
+function ns.RecipeSource(itemID)
+  local r = ns.RECIPES and ns.RECIPES[itemID]
+  if r and r[5] and r[5] ~= "" then return r[5], (r[6] and r[6] ~= "") and r[6] or r[5] end
+  local lv = ns.LV and ns.LV[itemID]
+  if lv and lv[11] then return lv[11], lv[12] or lv[11] end
+  local c = ns.CRAFT and ns.CRAFT[itemID]
+  if c and c[6] ~= "" then return c[6], c[7] ~= "" and c[7] or c[6] end
+  return nil
+end
+-- Zusatz fuer die Fundort-Zeile, z. B. "Rezept: Drop in Düsterbruch" (Lehrer stehen ohne "Rezept: ")
+function ns.RecipeNote(itemID)
+  local en, de = ns.RecipeSource(itemID)
+  if not en then return nil end
+  local txt = ns.IS_DE and de or en
+  if en:find("^Trainer") then return txt end
+  -- "Recipe drop ..." und "Recipe vendor ..." nennen das Rezept schon selbst
+  if en:find("^Recipe") then return txt end
+  return ns.L("Rezept: ", "Recipe: ") .. txt
+end
 function ns.RecipeLines(itemID)
   local r = ns.RECIPES and itemID and ns.RECIPES[itemID]
-  if not r then return nil end
+  if not r then
+    local c = ns.CRAFT and itemID and ns.CRAFT[itemID]
+    if not c then return nil end
+    r = { c[3], (ns.IS_DE and c[5] ~= "") and c[5] or c[4], c[1], c[2], "", "" }
+  end
   local L = ns.L
   local out = {}
   local prof = r[3] ~= "" and (ns.IS_DE and PROF_DE[r[3]] or r[3]) or nil
@@ -565,7 +589,8 @@ function ns.RecipeLines(itemID)
     if not name and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, r[1]) end
     out[#out + 1] = L("Rezept: ", "Recipe: ") .. (name or r[2])
   end
-  local where = ns.IS_DE and r[6] ~= "" and r[6] or r[5]
+  local en, de = ns.RecipeSource(itemID)
+  local where = ns.IS_DE and de or en
   if where and where ~= "" then
     out[#out + 1] = L("Rezept-Fundort: ", "Recipe source: ") .. where
   elseif r[1] and r[1] > 0 then

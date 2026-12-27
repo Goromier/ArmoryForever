@@ -769,7 +769,7 @@ B.PALADIN.protection = { phase = "raid", updated = "2026-12-20", items = {
     { s = "TRINKET", id = 272440, n = "Defender's Grip Stabilizer", k = "vendor", en = "Pix Xizzix, 125 Tarnished Undermine Real", de = "Pix Xizzix, 125 Tarnished Undermine Real", bis = true },
     { s = "MAINHAND", id = 22383, n = "Sageblade", k = "craft", en = "Blacksmithing (BoE)", de = "Schmiedekunst (BoE)", bis = true },
     { s = "OFFHAND", id = 278992, n = "Barrow Bastion", k = "raid", en = "Well of Sorrow (The Barrow Deeps)", de = "Well of Sorrow (Tiefengrabhügel)", bis = true, i = "The Barrow Deeps" },
-    { s = "RELIC", id = 279247, n = "Steadfast Libram", k = "world", en = "World drop (BoE)", de = "Weltdrop (BoE)", bis = true },
+    { s = "RELIC", id = 279247, n = "Steadfast Libram", k = "craft", en = "Enchanting", de = "Verzauberkunst", bis = true },
     { s = "HEAD", id = 279490, n = "Vanguard Greathelm", k = "raid", en = "Mave Whisperwind", de = "Mave Whisperwind", i = "Hyjal Summit" },
     { s = "HEAD", id = 226989, n = "Soulforge Faceguard", k = "quest", en = "Tier 0.5 questline", de = "T0.5-Questreihe", pre = true },
     { s = "HEAD", id = 250597, n = "Enriched Thorium Helm", k = "craft", en = "Blacksmithing (Merchant's Favor, honored)", de = "Schmiedekunst (Merchant's Favor, wohlwollend)" },

@@ -8,6 +8,8 @@
 - Behoben: Im Reiter „Sets“ gelten „Absolute BiS“, „Pre-Raid-BiS“ und die Platznummer jetzt nur für die gewählte Skillung. Vorher zeigten manche Sets die Kennzeichnung einer anderen Skillung. Sets mit BiS-Teilen deiner Skillung stehen oben.
 - Mehr und genauere Fundorte, nur mit Quellen für WoW Forever: Bei den Tier-1-Sets steht jetzt an jedem Teil der Boss mit der Marke. Erstklassige PvP-Teile nennen den Händler statt nur „PvP“. Fünf Raid-Teile und der Umhang „Unbeugsamer Schleier des Reiters“ haben jetzt einen Fundort.
 - Reiter „Sets“: 72 Teile aus den T0.5-Sets entfernt, die es in WoW Forever nach heutigem Stand nicht gibt. Alle neun Sets bleiben sichtbar.
+- Behoben: Rund 670 hergestellte Teile (z. B. der Löwenherzhelm) standen als Dungeon-Drop, Händler- oder PvP-Teil da. Gemeint war der Fundort des Rezepts. Jetzt steht dort der Beruf.
+- Bei allen hergestellten Teilen steht der Fundort des Rezepts direkt in der Zeile, z. B. „Schmiedekunst · Rezept: Drop in Düsterbruch“, und mit Beruf und Skill im Tooltip. Die Suche findet Teile auch über den Fundort des Rezepts.
 - Ist der Fundort eines Teils nicht bekannt, steht dort jetzt „Fundort noch unbekannt“ statt „Unbekannt source“ oder „Set-Teil“.
 
 ## 1.1.0 (21.12.2026)
