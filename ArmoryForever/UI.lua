@@ -701,7 +701,7 @@ local function FillRow(row, e, ri, eqRank, eqSlot)
   if note then srcTxt = srcTxt .. " · |cfff2f2f2" .. note .. "|r" end
   row.src:SetText(srcTxt)
   row.btn.extra = { L("Fundort: ", "Source: ") .. src }
-  row.btn.wish = { cls = ViewClass(), spec = ViewSpec(), inv = (e.search and ns.SLOT_INV[it.s] and ns.SLOT_INV[it.s][1]) or view.inv, en = it.en, de = it.de }
+  row.btn.wish = { cls = ViewClass(), spec = ViewSpec(), inv = (e.search and ns.SLOT_INV[it.s] and ns.SLOT_INV[it.s][1]) or (e.detail and e.detail.inv) or view.inv, en = it.en, de = it.de }
   row.btn.star:SetShown(ns.WishHas and ns.WishHas(it.id) or false)
   local rl = ns.RecipeLines and ns.RecipeLines(it.id)
   if rl then for _, line in ipairs(rl) do row.btn.extra[#row.btn.extra + 1] = line end end
@@ -1498,7 +1498,6 @@ local function RenderSlotTop(g, slot, picks, kind, lvl, own, cls, spec, loading)
   if ri == 0 then
     hi = hi + 1
     y = y - PutHead(g, hi, "|cffe2d9c4" .. (loading and L("Teile werden geladen …", "Loading items …") or
-      kind == "abs" and L("Für diesen Platz ist noch kein Absolute BiS eingetragen. Schau in die Listen Pre-Raid und Raid.", "No absolute BiS is listed for this slot yet. Check the pre-raid and raid lists.") or
       L("Für diesen Platz gibt es in dieser Liste nichts. Probier eine andere Liste oben.", "Nothing for this slot in this list. Try another list above.")) .. "|r", y)
   end
   hi, y = PutEnchants(g, hi, y, slot, cls, spec, lvl, 3)
@@ -1543,6 +1542,42 @@ local function RenderOverview(g, picks, kind, lvl, own, cls, spec, loading)
   FinishList(g, ri, hi, y)
 end
 
+-- Absolute BiS: alle Teile aller Plaetze auf einmal, egal welcher Platz links gewaehlt ist
+local function RenderAbsolute(g, picks, kind, lvl, own, cls, spec, loading)
+  g.head:SetText(ListName(kind, lvl, own) .. " – " .. ns.ClassSpecText(cls, spec))
+  local y, ri, hi = -4, 0, 0
+  hi = hi + 1
+  y = y - PutHead(g, hi, "|cffeee6d2" .. L("Alle absoluten BiS-Teile für diese Skillung, nach Platz geordnet. % = Unterschied zu deinem Teil. Klick auf ein Teil: wo und wie du es bekommst.",
+    "Every absolute BiS item for this spec, sorted by slot. % = difference to yours. Click an item: where and how to get it.") .. "|r", y, true)
+  local missing = {}
+  for _, s in ipairs(SLOTS) do
+    if s.inv ~= 12 and s.inv ~= 14 then
+      local arr = SlotPicks(picks, s, kind)
+      local pair = s.keys[1] == "FINGER" or s.keys[1] == "TRINKET"
+      for i, e0 in ipairs(arr) do
+        local e = Copy(e0)
+        local inv = (pair and i == 2) and s.inv + 1 or s.inv
+        e.rank = i
+        e.note = DiffNote(e, inv, cls, spec, lvl)
+        e.badge = Badge(e, i, kind, SlotTitle(inv))
+        e.detail = { e = e, inv = inv, n = #arr, i = i, kind = kind, lvl = lvl, own = own, fromAbs = true }
+        ri = ri + 1
+        PlaceRow(g, ri, e, y)
+        y = y - 48
+      end
+      -- Schildhand und Distanz bleiben je nach Klasse und Waffe zu Recht leer
+      if #arr == 0 and s.inv ~= 17 and s.inv ~= 18 then missing[#missing + 1] = SlotTitle(s.inv) end
+    end
+  end
+  if #missing > 0 then
+    hi = hi + 1
+    y = y - PutHead(g, hi, "|cffe2d9c4" .. (loading and ri == 0 and L("Teile werden geladen …", "Loading items …") or
+      (L("Noch kein Absolute BiS eingetragen: ", "No absolute BiS listed yet: ") .. table.concat(missing, ", ") ..
+      L(". Schau dafür in die Listen Pre-Raid und Raid.", ". Check the pre-raid and raid lists for these."))) .. "|r", y - 6, true) - 6
+  end
+  FinishList(g, ri, hi, y)
+end
+
 local function DetailButton(g, key, w)
   if not g.dbtn[key] then g.dbtn[key] = Button(g.child, w, "") end
   return g.dbtn[key]
@@ -1556,7 +1591,7 @@ local function RenderDetail(g, d, cls, spec)
   g.head:SetText("|c" .. QualityHex(e.q) .. name .. "|r")
   local y, ri, hi = -4, 0, 0
   local back = DetailButton(g, "dBack", 250)
-  back:SetText("< " .. (d.fromAll and L("Alle Plätze", "All slots") or (d.fromDung and L("Beste Dungeons", "Best dungeons")) or (SlotTitle(d.inv) .. " · " .. d.n .. L(" Teile", " items"))))
+  back:SetText("< " .. (d.fromAbs and "Absolute BiS" or d.fromAll and L("Alle Plätze", "All slots") or (d.fromDung and L("Beste Dungeons", "Best dungeons")) or (SlotTitle(d.inv) .. " · " .. d.n .. L(" Teile", " items"))))
   back:SetScript("OnClick", function()
     view.detail = nil
     if d.fromAll then view.tab = "plan" elseif d.fromDung then view.tab = "dungeons" end
@@ -1889,7 +1924,8 @@ local function UpdateGearView(g)
     end
     b.itemID = id
     b.star:SetShown(isBiS)
-    b.sel:SetShown(s.inv == view.inv)
+    -- Absolute BiS zeigt alle Plaetze, dort ist keiner ausgewaehlt
+    b.sel:SetShown(s.inv == view.inv and not (view.tab == "gear" and ns.GearList() == "abs"))
   end
   g.spec:SetText(ns.ClassSpecText(cls, spec))
   do
@@ -1975,7 +2011,8 @@ local function UpdateGearView(g)
     ns.ReportError(L("Teil-Seite", "item page"), err)
     view.detail = nil
   end
-  local ok, err = pcall(RenderSlotTop, g, slot, picks, kind, lvl, own, cls, spec, pending)
+  local render = (kind == "abs") and function(gg, _, ...) return RenderAbsolute(gg, ...) end or RenderSlotTop
+  local ok, err = pcall(render, g, slot, picks, kind, lvl, own, cls, spec, pending)
   if not ok then ns.ReportError(L("Liste", "list"), err) end
   return pending
 end
