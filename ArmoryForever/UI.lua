@@ -839,10 +839,10 @@ end
 -- Sets der gezeigten Klasse
 function RenderSets(g)
   local cls, spec = ViewClass(), ViewSpec()
-  g.head:SetText(L("Sets", "Sets") .. " – " .. "|c" .. ns.ClassColor(cls) .. ns.ClassName(cls) .. "|r")
-  g.sub:SetText(L("Alle Sets dieser Klasse mit ihren Set-Boni. Sets von den BiS-Listen zuerst. Haken = hast du. Grün = Bonus aktiv.",
-                  "Every set of this class with its set bonuses. Sets from the BiS lists first. Check = you have it. Green = bonus active."))
-  local sets, pending = ns.ClassSets(cls)
+  g.head:SetText(L("Sets", "Sets") .. " – " .. "|c" .. ns.ClassColor(cls) .. ns.ClassName(cls) .. "|r · " .. ns.SpecName(cls, spec))
+  g.sub:SetText(L("Alle Sets dieser Klasse mit ihren Set-Boni. BiS gilt für die gewählte Skillung, ihre Sets stehen oben. Haken = hast du. Grün = Bonus aktiv.",
+                  "Every set of this class with its set bonuses. BiS is for the chosen spec, its sets come first. Check = you have it. Green = bonus active."))
+  local sets, pending = ns.ClassSets(cls, spec)
   local y, ri, hi = -4, 0, 0
   local own = OwnView()
   for _, set in ipairs(sets) do
@@ -859,7 +859,7 @@ function RenderSets(g)
     end
     hi = hi + 1
     local prog = own and (" |cff7fa87f" .. have .. "/" .. set.total .. "|r" .. L(" gesammelt", " collected")) or (" |cffe2d9c4" .. set.total .. L(" Teile", " pieces") .. "|r")
-    y = y - PutHead(g, hi, "|cffffd100" .. set.name .. "|r" .. prog .. ((set.onList or 0) > 0 and ("  |cffe2d9c4· " .. set.onList .. L(" auf den BiS-Listen", " on the BiS lists") .. "|r") or ""), y)
+    y = y - PutHead(g, hi, "|cffffd100" .. set.name .. "|r" .. prog .. ((set.onList or 0) > 0 and ("  |cffe2d9c4· " .. set.onList .. L(" auf der BiS-Liste", " on the BiS list") .. "|r") or ""), y)
     for _, b in ipairs(set.bonuses) do
       hi = hi + 1
       local active = own and ((b.n == nil) or have >= b.n)
@@ -869,9 +869,6 @@ function RenderSets(g)
     table.sort(set.items, function(a, b) return (ns.SLOT_INV[a.it.s] and ns.SLOT_INV[a.it.s][1] or 99) < (ns.SLOT_INV[b.it.s] and ns.SLOT_INV[b.it.s][1] or 99) end)
     for _, e in ipairs(set.items) do
       local r = ns.RankIn(cls, spec, e.it.id)
-      if not r then
-        for sk in pairs(e.specs) do r = r or ns.RankIn(cls, sk, e.it.id) end
-      end
       local _, _, quality, ilvl = GetItemInfoF(e.it.id)
       ri = ri + 1
       local row = PlaceRow(g, ri, { it = e.it, q = quality or 3, ilvl = ilvl, rank = r or 0, search = true }, y)

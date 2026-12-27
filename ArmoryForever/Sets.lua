@@ -147,7 +147,9 @@ ns.SetSpellDesc = SpellDesc
 --- Alle Sets einer Klasse (feste Set-Daten), Teile von den Listen bevorzugt.
 -- Rueckgabe: Liste { name, total, bonuses = { {n, text} }, items = { { it, specs } }, onList }, pending
 local CLASS_BIT = { WARRIOR = 1, PALADIN = 2, HUNTER = 4, ROGUE = 8, PRIEST = 16, SHAMAN = 64, MAGE = 128, WARLOCK = 256, DRUID = 1024 }
-local function ListEntries(cls)
+-- Kennzeichnungen (BiS, Pre-Raid, Alternative) gelten nur fuer die gezeigte Skillung. Steht ein Teil nur
+-- auf der Liste einer anderen Skillung, bleibt der Fundort, die Kennzeichnung faellt weg.
+local function ListEntries(cls, spec)
   local byId = {}
   local B = ns.BIS[cls]
   if not B then return byId end
@@ -156,8 +158,12 @@ local function ListEntries(cls)
     if sl then
       for _, it in ipairs(sl.items) do
         local e = byId[it.id]
-        if not e then e = { it = it, specs = {} }; byId[it.id] = e end
+        if not e then
+          e = { it = { s = it.s, id = it.id, n = it.n, k = it.k, en = it.en, de = it.de, i = it.i, f = it.f }, specs = {} }
+          byId[it.id] = e
+        end
         e.specs[s[1]] = true
+        if s[1] == spec and not e.mine and ns.FactionOK(it.f) then e.it = it; e.mine = true end
       end
     end
   end
@@ -225,10 +231,10 @@ local function ArmorFor(cls, ilvl)
   return (ilvl or 60) >= 45 and a[2] or a[1]
 end
 
-function ns.ClassSets(cls)
+function ns.ClassSets(cls, spec)
   local list, pending = {}, false
   local bit = CLASS_BIT[cls] or 0
-  local onList = ListEntries(cls)
+  local onList = ListEntries(cls, spec)
   for _, st in ipairs(ns.SETS or {}) do
     local mask = st[2]
     local arm = st[6] or 0
@@ -239,14 +245,18 @@ function ns.ClassSets(cls)
       if role == "c" and ROLE_P[cls] then fits = false end
     end
     if fits and (mask == 0 or (bit > 0 and (mask % (bit * 2)) >= bit)) then
-      local set = { name = st[1], level = st[3], items = {}, bonuses = {}, onList = 0, own = (mask ~= 0) }
+      local set = { name = st[1], level = st[3], items = {}, bonuses = {}, onList = 0, bis = 0, own = (mask ~= 0) }
       local parts = st[4]
       local info, sid
       for j = 1, #parts, 2 do
         local id, slot = parts[j], parts[j + 1]
         if Exists(id) then
           local e = onList[id]
-          if e then set.onList = set.onList + 1 else e = { it = LooseIt(id, slot), specs = {} } end
+          if not e then e = { it = LooseIt(id, slot), specs = {} } end
+          if e.mine then
+            set.onList = set.onList + 1
+            if e.it.bis and not e.it.alt then set.bis = set.bis + 1 end
+          end
           set.items[#set.items + 1] = e
           if not info or not sid then
             if Cached(id) then
@@ -310,9 +320,11 @@ function ns.ClassSets(cls)
       if set.total >= 2 then list[#list + 1] = set end
     end
   end
-  -- Klassen-Sets zuerst, dann Sets von den BiS-Listen, dann nach Gegenstandsstufe
+  -- Klassen-Sets zuerst, darin die mit den meisten absoluten BiS-Teilen der Skillung,
+  -- dann Sets von ihrer BiS-Liste, dann nach Gegenstandsstufe
   table.sort(list, function(a, b)
     if a.own ~= b.own then return a.own end
+    if a.bis ~= b.bis then return a.bis > b.bis end
     if (a.onList > 0) ~= (b.onList > 0) then return a.onList > 0 end
     if a.level ~= b.level then return a.level > b.level end
     return a.name < b.name
